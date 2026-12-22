@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Linha JF</title>
+<style>
+  :root{
+    --bg:#f4f6f8; --surface:#ffffff; --surface2:#eef1f4; --text:#17202a; --muted:#5d6d7e;
+    --border:#d5dbdb; --accent:#1a5276; --shadow:0 8px 28px rgba(0,0,0,.18);
+    --map-bg:#e8efe4; --map-road:#ffffff; --map-road2:#d9e2d0; --map-block:#dde8d5;
+    --chip-bg:#ffffff;
+  }
+  html[data-theme="dark"]{
+    --bg:#10161c; --surface:#1a232d; --surface2:#232f3b; --text:#ecf0f1; --muted:#9fb0c0;
+    --border:#33424f; --accent:#5dade2; --shadow:0 8px 28px rgba(0,0,0,.55);
+    --map-bg:#1d2a22; --map-road:#33473a; --map-road2:#2a3a30; --map-block:#243528;
+    --chip-bg:#1a232d;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); display:flex; flex-direction:column}
+
+  /* ---------- Topo ---------- */
+  header.topo{
+    display:flex; align-items:center; gap:.6rem; padding:.55rem .8rem;
+    background:var(--surface); border-bottom:1px solid var(--border); z-index:40; position:relative;
+  }
+  .logo{display:flex; align-items:center; gap:.45rem; font-weight:800; font-size:1.15rem; letter-spacing:.2px}
+  .logo .bus{width:34px; height:34px; border-radius:9px; background:var(--accent); color:#fff; display:grid; place-items:center; font-size:19px}
+  .logo .seta{color:var(--muted); font-size:.95rem; margin-left:-.15rem}
+  .topo .spacer{flex:1}
+  .icon-btn{
+    border:1px solid var(--border); background:var(--surface2); color:var(--text);
+    width:38px; height:38px; border-radius:10px; font-size:17px; cursor:pointer; display:grid; place-items:center;
+  }
+  .conta-btn{
+    border:1px solid var(--border); background:var(--surface2); color:var(--text);
+    height:38px; padding:0 .8rem; border-radius:10px; font-size:.9rem; font-weight:600; cursor:pointer;
+  }
+
+  /* ---------- Seletor de linhas ---------- */
+  .linhas{
+    display:flex; gap:.5rem; padding:.6rem .8rem; overflow-x:auto; background:var(--surface);
+    border-bottom:1px solid var(--border); scrollbar-width:none; z-index:35; position:relative;
+  }
+  .linhas::-webkit-scrollbar{display:none}
+  .linha-chip{
+    flex:0 0 auto; border:2px solid var(--lc,#888); color:var(--lc,#888); background:var(--chip-bg);
+    font-weight:800; font-size:1rem; padding:.42rem .95rem; border-radius:999px; cursor:pointer;
+  }
+  .linha-chip.ativa{background:var(--lc,#888); color:#fff}
+
+  /* ---------- Card favorito ---------- */
+  .fav-card{
+    margin:.6rem .8rem 0; background:var(--surface); border:1px solid var(--border); border-left:6px solid var(--lc-ativa,#888);
+    border-radius:12px; padding:.55rem .8rem; display:flex; align-items:center; gap:.7rem; z-index:30; position:relative;
+  }
+  .fav-card .bola{
+    width:34px; height:34px; border-radius:50%; background:var(--lc-ativa,#888); color:#fff;
+    display:grid; place-items:center; font-weight:800; font-size:.85rem; flex:0 0 auto;
+  }
+  .fav-card .txt{flex:1; min-width:0}
+  .fav-card .txt b{display:block; font-size:.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .fav-card .txt span{font-size:.8rem; color:var(--muted)}
+  .fav-card .tempo{font-size:1.35rem; font-weight:800}
+
+  /* ---------- Mapa ---------- */
+  main{flex:1; display:flex; flex-direction:column; min-height:0}
+  .mapa-wrap{flex:1; position:relative; margin:.6rem .8rem .8rem; border-radius:14px; overflow:hidden; border:1px solid var(--border); min-height:300px}
+  .mapa-wrap.expandido{position:fixed; inset:0; margin:0; border-radius:0; z-index:60}
+  .mapa{position:absolute; inset:0; background:var(--map-bg)}
+  .mapa svg.ruas{position:absolute; inset:0; width:100%; height:100%}
+  .mapa-cab{
+    position:absolute; top:0; left:0; right:0; display:flex; align-items:center; gap:.5rem;
+    padding:.5rem .6rem; z-index:12;
+  }
+  .mapa-cab .titulo-mapa{
+    background:var(--surface); border:1px solid var(--border); border-radius:9px; padding:.32rem .6rem;
+    font-size:.82rem; font-weight:700; box-shadow:var(--shadow);
+  }
+  .mapa-cab .spacer{flex:1}
+  .quad-btn{
+    width:38px; height:38px; border-radius:9px; border:1px solid var(--border); background:var(--surface);
+    color:var(--text); font-size:17px; cursor:pointer; box-shadow:var(--shadow); display:grid; place-items:center;
+  }
+  .onibus-mapa{
+    position:absolute; transform:translate(-50%,-50%); z-index:8; width:34px; height:34px; border-radius:10px;
+    background:var(--surface); border:2px solid var(--lc-ativa,#888); display:grid; place-items:center; font-size:17px;
+    box-shadow:var(--shadow);
+  }
+  .onibus-mapa::after{
+    content:attr(data-cod); position:absolute; top:100%; left:50%; transform:translateX(-50%); margin-top:2px;
+    background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:0 .3rem;
+    font-size:.62rem; font-weight:700; white-space:nowrap;
+  }
+  .fav-bola{
+    position:absolute; transform:translate(-50%,-50%); z-index:9; width:28px; height:28px; border-radius:50%;
+    background:var(--lc-ativa,#888); color:#fff; border:2px solid #fff; display:grid; place-items:center;
+    font-size:.72rem; font-weight:800; cursor:pointer; box-shadow:var(--shadow);
+  }
+  .trajeto-btn{
+    position:absolute; left:50%; transform:translateX(-50%); bottom:.7rem; z-index:12;
+    background:var(--accent); color:#fff; border:none; border-radius:999px; padding:.6rem 1.2rem;
+    font-size:.95rem; font-weight:700; cursor:pointer; box-shadow:var(--shadow);
+  }
+
+  /* ---------- Painel Trajeto ---------- */
+  .trajeto{
+    position:absolute; z-index:20; background:var(--surface); display:flex; flex-direction:column;
+    transition:transform .28s ease; box-shadow:var(--shadow);
+  }
+  .trajeto .cab{
+    display:flex; align-items:center; gap:.6rem; padding:.7rem .9rem; border-bottom:1px solid var(--border);
+  }
+  .trajeto .cab .pill{background:var(--lc-ativa,#888); color:#fff; font-weight:800; border-radius:8px; padding:.15rem .55rem}
+  .trajeto .cab .sentido{font-size:.85rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .trajeto .cab .spacer{flex:1}
+  .trajeto .lista{overflow-y:auto; padding:.3rem 0 .8rem}
+  .parada{
+    display:flex; align-items:center; gap:.65rem; padding:.55rem .9rem; cursor:pointer; border:none; background:none;
+    width:100%; text-align:left; color:var(--text); font:inherit;
+  }
+  .parada:hover{background:var(--surface2)}
+  .parada .num{
+    width:26px; height:26px; border-radius:50%; border:2px solid var(--lc-ativa,#888); color:var(--lc-ativa,#888);
+    display:grid; place-items:center; font-size:.72rem; font-weight:800; flex:0 0 auto;
+  }
+  .parada .info{flex:1; min-width:0}
+  .parada .info b{display:block; font-size:.92rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .parada .info span{font-size:.78rem; color:var(--muted)}
+  .parada .quando{text-align:right; flex:0 0 auto}
+  .parada .quando .t{font-weight:800; font-size:.95rem}
+  .parada .quando .prog{font-size:.72rem; color:var(--muted); border:1px dashed var(--muted); border-radius:6px; padding:.05rem .3rem; display:inline-block}
+  .estrela{
+    flex:0 0 auto; border:none; background:none; font-size:20px; cursor:pointer; color:#c9ced2; padding:.2rem; line-height:1;
+  }
+  .estrela.on{color:#f1c40f}
+  /* celular: folha de baixo */
+  @media (max-width:767px){
+    .trajeto{left:0; right:0; bottom:0; max-height:72%; border-radius:16px 16px 0 0; transform:translateY(105%)}
+    .trajeto.aberto{transform:translateY(0)}
+  }
+  /* PC: painel lateral */
+  @media (min-width:768px){
+    .trajeto{top:0; right:0; bottom:0; width:360px; max-width:88%; transform:translateX(105%)}
+    .trajeto.aberto{transform:translateX(0)}
+  }
+
+  /* ---------- Popups / modal ---------- */
+  .fundo{
+    position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:80; display:none; align-items:flex-end; justify-content:center;
+  }
+  .fundo.visivel{display:flex}
+  .popup{
+    background:var(--surface); color:var(--text); width:100%; max-width:480px; border-radius:16px 16px 0 0;
+    padding:1rem 1.1rem 1.2rem; box-shadow:var(--shadow);
+  }
+  @media (min-width:768px){ .fundo{align-items:center} .popup{border-radius:16px} }
+  .popup h3{margin:.1rem 0 .4rem; font-size:1.05rem}
+  .popup .linha-info{font-size:.85rem; color:var(--muted); margin-bottom:.6rem}
+  .popup .tempos{display:flex; gap:.5rem; flex-wrap:wrap; margin:.5rem 0 .9rem}
+  .popup .tempos .tp{border:1px solid var(--border); border-radius:9px; padding:.35rem .6rem; font-weight:700; font-size:.9rem}
+  .popup .tempos .tp small{display:block; font-weight:600; color:var(--muted); font-size:.68rem}
+  .popup .acoes{display:flex; gap:.5rem}
+  .popup button{
+    flex:1; border-radius:10px; padding:.6rem .5rem; font-size:.92rem; font-weight:700; cursor:pointer;
+    border:1px solid var(--border); background:var(--surface2); color:var(--text);
+  }
+  .popup button.primario{background:var(--accent); border-color:var(--accent); color:#fff}
+  .popup .fechar{flex:0 0 auto; width:42px}
+
+  /* ---------- Rodapé ---------- */
+  footer{
+    display:flex; justify-content:space-around; background:var(--surface); border-top:1px solid var(--border);
+    padding:.45rem 0 calc(.45rem + env(safe-area-inset-bottom)); z-index:35; position:relative;
+  }
+  footer button{
+    border:none; background:none; color:var(--muted); font:inherit; font-size:.72rem; font-weight:600;
+    display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; padding:.15rem .7rem;
+  }
+  footer button .ic{font-size:19px}
+  footer button.ativo{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="logo"><span class="bus">🚌</span><span class="seta">▸</span><span>Linha JF</span></div>
+  <div class="spacer"></div>
+  <button class="icon-btn" id="btn-tema" title="Alternar tema">🌙</button>
+  <button class="conta-btn" id="btn-conta">Minha conta</button>
+</header>
+
+<nav class="linhas" id="linhas"></nav>
+
+<div class="fav-card" id="fav-card">
+  <div class="bola" id="fav-bola">7</div>
+  <div class="txt">
+    <b id="fav-nome">Av. Barão do Rio Branco, 1840 — Centro</b>
+    <span>Sua parada favorita mais próxima · Linha <span id="fav-linha">527</span></span>
+  </div>
+  <div class="tempo" id="fav-tempo">5 min</div>
+</div>
+
+<main>
+  <section class="mapa-wrap" id="mapa-wrap">
+    <div class="mapa" id="mapa">
+      <svg class="ruas" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <g stroke="var(--map-road2)" stroke-width="3">
+          <path d="M0,22 H100"/><path d="M0,55 H100"/><path d="M0,82 H100"/>
+          <path d="M18,0 V100"/><path d="M48,0 V100"/><path d="M76,0 V100"/>
+        </g>
+        <g stroke="var(--map-road)" stroke-width="1.6">
+          <path d="M0,38 H100"/><path d="M0,68 H100"/>
+          <path d="M33,0 V100"/><path d="M62,0 V100"/><path d="M88,0 V100"/>
+          <path d="M0,90 C30,84 60,94 100,86"/>
+        </g>
+        <g fill="var(--map-block)">
+          <rect x="2" y="3" width="13" height="16" rx="1.5"/><rect x="52" y="26" width="20" height="9" rx="1.5"/>
+          <rect x="80" y="58" width="15" height="10" rx="1.5"/><rect x="21" y="71" width="9" height="8" rx="1.5"/>
+        </g>
+      </svg>
+      <div class="mapa-cab">
+        <span class="titulo-mapa" id="mapa-titulo">Santa Cecília → Centro</span>
+        <div class="spacer"></div>
+        <button class="quad-btn" id="btn-expandir" title="Expandir / encolher o mapa">⛶</button>
+      </div>
+      <div id="camada-mapa"></div>
+      <button class="trajeto-btn" id="btn-trajeto">Trajeto</button>
+    </div>
+
+    <aside class="trajeto" id="trajeto" aria-hidden="true">
+      <div class="cab">
+        <span class="pill" id="traj-pill">527</span>
+        <span class="sentido" id="traj-sentido">Santa Cecília → Centro</span>
+        <div class="spacer"></div>
+        <button class="icon-btn" id="btn-fechar-trajeto" title="Fechar">✕</button>
+      </div>
+      <div class="lista" id="traj-lista"></div>
+    </aside>
+  </section>
+</main>
+
+<footer>
+  <button class="ativo"><span class="ic">🗺️</span>Mapa</button>
+  <button id="pe-trajeto"><span class="ic">🧭</span>Trajeto</button>
+  <button id="pe-conta"><span class="ic">👤</span>Conta</button>
+</footer>
+
+<div class="fundo" id="fundo">
+  <div class="popup" id="popup"></div>
+</div>
+
+<script>
+const LINHAS = {
+  "112": { cor:"#2471a3", sentido:"Mundo Novo → Centro", paradas:[
+    ["Rua das Hortênsias, 210 — Mundo Novo","12 min","real"],["Av. dos Bandeirantes, 640","15 min","real"],
+    ["Rua Santa Terezinha, 455","18 min","prog"],["Praça da Estação — Centro","21 min","prog"]]},
+  "115": { cor:"#7d3c98", sentido:"Santa Terezinha → Centro", paradas:[
+    ["Rua Santa Terezinha, 1020","8 min","real"],["Av. Rui Barbosa, 730","11 min","real"],
+    ["Rua Halfeld, 520 — Centro","14 min","prog"],["Praça da Estação — Centro","17 min","prog"]]},
+  "524": { cor:"#b91c1c", sentido:"São Mateus → Centro", paradas:[
+    ["Av. Presidente Itamar Franco, 2110 — São Mateus","6 min","real"],["Rua São Mateus, 480","9 min","real"],
+    ["Av. Barão do Rio Branco, 2260","13 min","prog"],["Parque Halfeld — Centro","16 min","prog"]]},
+  "527": { cor:"#1e8449", sentido:"Santa Cecília → Centro", paradas:[
+    ["Rua Dr. Adair Calaes Lessa, 60 — Santa Cecília","—","prog"],
+    ["Rua Santa Cecília, 315","2 min","real"],
+    ["Rua Ewbank da Câmara, 128","4 min","real"],
+    ["Av. Barão do Rio Branco, 1840 — Centro","5 min","real"],
+    ["Av. Barão do Rio Branco, 2370","7 min","real"],
+    ["Av. Getúlio Vargas, 455 — Centro","09:42","prog"],
+    ["Rua Halfeld, 690 — Centro","09:45","prog"],
+    ["Praça da Estação — Centro","09:48","prog"],
+    ["Av. Francisco Bernardino, 280","09:52","prog"],
+    ["Terminal Centro","09:55","prog"]]},
+  "404": { cor:"#b7950b", sentido:"Vila Ideal → Centro", paradas:[
+    ["Rua Vila Ideal, 150","10 min","real"],["Av. Brasil, 3120","14 min","prog"],
+    ["Praça da Estação — Centro","18 min","prog"]]}
+};
+const FAVS = { "527": 4, "524": 3 }; // nº da parada favoritada por linha (exemplo)
+let linhaAtual = "527";
+let favoritos = new Set(["527-4","524-3"]);
+let popupAberto = null;
+
+const $ = s => document.querySelector(s);
+
+function corAtual(){ return LINHAS[linhaAtual].cor; }
+function aplicarCor(){
+  document.documentElement.style.setProperty("--lc-ativa", corAtual());
+}
+
+function renderLinhas(){
+  $("#linhas").innerHTML = Object.keys(LINHAS).map(n =>
+    `<button class="linha-chip ${n===linhaAtual?'ativa':''}" style="--lc:${LINHAS[n].cor}" data-linha="${n}">${n}</button>`).join("");
+  document.querySelectorAll(".linha-chip").forEach(c =>
+    c.addEventListener("click", () => selecionarLinha(c.dataset.linha)));
+}
+
+function selecionarLinha(n){
+  linhaAtual = n;
+  aplicarCor(); renderLinhas(); renderMapa(); renderTrajeto(); renderFavCard();
+}
+
+function renderFavCard(){
+  const favNum = FAVS[linhaAtual];
+  const dados = LINHAS[linhaAtual];
+  if(!favNum){ $("#fav-card").style.display = "none"; return; }
+  $("#fav-card").style.display = "flex";
+  const p = dados.paradas[favNum-1];
+  $("#fav-bola").textContent = favNum;
+  $("#fav-nome").textContent = p[0];
+  $("#fav-linha").textContent = linhaAtual;
+  $("#fav-tempo").textContent = p[1];
+}
+
+function renderMapa(){
+  const posicoesOnibus = [[30,34],[63,58]];
+  const cods = ["52704","52711"];
+  let html = posicoesOnibus.map((p,i) =>
+    `<div class="onibus-mapa" style="left:${p[0]}%;top:${p[1]}%" data-cod="${cods[i]}">🚌</div>`).join("");
+  const favNum = FAVS[linhaAtual];
+  if(favNum){
+    const fp = [[48,44],[76,70]][0];
+    html += `<div class="fav-bola" data-fav="${favNum}" style="left:${fp[0]}%;top:${fp[1]}%">${favNum}</div>`;
+  }
+  $("#camada-mapa").innerHTML = html;
+  $("#mapa-titulo").textContent = LINHAS[linhaAtual].sentido;
+  const fb = document.querySelector(".fav-bola");
+  if(fb) fb.addEventListener("click", () => abrirParada(favNum));
+}
+
+function renderTrajeto(){
+  const dados = LINHAS[linhaAtual];
+  $("#traj-pill").textContent = linhaAtual;
+  $("#traj-sentido").textContent = dados.sentido;
+  $("#traj-lista").innerHTML = dados.paradas.map((p,i) => {
+    const num = i+1;
+    const fav = favoritos.has(linhaAtual+"-"+num);
+    const quando = p[2] === "real"
+      ? `<div class="t">${p[1]}</div>`
+      : `<span class="prog">🕐 ${p[1]} · programado</span>`;
+    return `<button class="parada" data-num="${num}">
+      <span class="num">${num}</span>
+      <span class="info"><b>${p[0]}</b><span>Linha ${linhaAtual} · ${dados.sentido}</span></span>
+      <span class="quando">${quando}</span>
+      <span class="estrela ${fav?'on':''}" data-estrela="${num}">${fav?'★':'☆'}</span>
+    </button>`;
+  }).join("");
+  document.querySelectorAll(".parada").forEach(el => {
+    el.addEventListener("click", e => {
+      const num = +el.dataset.num;
+      if(e.target.dataset.estrela){ toggleFav(num); renderTrajeto(); return; }
+      abrirParada(num);
+    });
+  });
+}
+
+function toggleFav(num){
+  const chave = linhaAtual+"-"+num;
+  if(favoritos.has(chave)){ favoritos.delete(chave); } else { favoritos.add(chave); FAVS[linhaAtual] = num; }
+  renderFavCard();
+}
+
+function abrirTrajeto(){ $("#trajeto").classList.add("aberto"); $("#trajeto").setAttribute("aria-hidden","false"); }
+function fecharTrajeto(){ $("#trajeto").classList.remove("aberto"); $("#trajeto").setAttribute("aria-hidden","true"); }
+
+function abrirPopup(html){
+  fecharTrajeto();
+  $("#popup").innerHTML = html;
+  $("#fundo").classList.add("visivel");
+  popupAberto = true;
+}
+function fecharPopup(){ $("#fundo").classList.remove("visivel"); popupAberto = null; }
+
+function abrirParada(num){
+  const dados = LINHAS[linhaAtual];
+  const p = dados.paradas[num-1];
+  const fav = favoritos.has(linhaAtual+"-"+num);
+  const tempos = dados.paradas.slice(num-1, num+2).map((q,j) =>
+    `<span class="tp">${q[1]}<small>${q[2]==="real" ? "tempo real" : "programado 🕐"}</small></span>`).join("");
+  abrirPopup(`
+    <h3>${p[0]}</h3>
+    <div class="linha-info">Parada ${num} · Linha ${linhaAtual} · ${dados.sentido}</div>
+    <div class="tempos">${tempos}</div>
+    <div class="acoes">
+      <button class="fechar" data-acao="fechar">✕</button>
+      <button data-acao="ajuste">Pedir ajuste</button>
+      <button class="primario" data-acao="fav">${fav ? "★ Favoritada" : "☆ Favoritar"}</button>
+    </div>`);
+  $("#popup").querySelector('[data-acao="fechar"]').addEventListener("click", fecharPopup);
+  $("#popup").querySelector('[data-acao="fav"]').addEventListener("click", () => { toggleFav(num); fecharPopup(); renderTrajeto(); });
+  $("#popup").querySelector('[data-acao="ajuste"]').addEventListener("click", () => {
+    $("#popup").querySelector('[data-acao="ajuste"]').textContent = "Pedido registrado ✓";
+  });
+}
+
+function abrirConta(){
+  abrirPopup(`
+    <h3>Minha conta</h3>
+    <div class="linha-info">giovaniguedes · administrador</div>
+    <div class="tempos">
+      <span class="tp">5<small>linhas cadastradas</small></span>
+      <span class="tp">2<small>favoritos</small></span>
+    </div>
+    <div class="acoes">
+      <button class="fechar" data-acao="fechar">✕</button>
+      <button data-acao="fechar">Itinerários</button>
+      <button class="primario" data-acao="fechar">Sair</button>
+    </div>`);
+  $("#popup").querySelectorAll('[data-acao="fechar"]').forEach(b => b.addEventListener("click", fecharPopup));
+}
+
+$("#btn-trajeto").addEventListener("click", abrirTrajeto);
+$("#pe-trajeto").addEventListener("click", abrirTrajeto);
+$("#btn-fechar-trajeto").addEventListener("click", fecharTrajeto);
+$("#btn-conta").addEventListener("click", abrirConta);
+$("#pe-conta").addEventListener("click", abrirConta);
+$("#fundo").addEventListener("click", e => { if(e.target.id === "fundo") fecharPopup(); });
+$("#btn-expandir").addEventListener("click", () => {
+  const w = $("#mapa-wrap");
+  w.classList.toggle("expandido");
+  $("#btn-expandir").textContent = w.classList.contains("expandido") ? "✕" : "⛶";
+});
+$("#btn-tema").addEventListener("click", () => {
+  const html = document.documentElement;
+  const escuro = html.dataset.theme !== "dark";
+  html.dataset.theme = escuro ? "dark" : "light";
+  $("#btn-tema").textContent = escuro ? "☀️" : "🌙";
+});
+
+aplicarCor(); renderLinhas(); renderMapa(); renderTrajeto(); renderFavCard();
+</script>
+</body>
+</html>
