@@ -120,6 +120,9 @@
     display:grid; place-items:center; font-size:.66rem; font-weight:800; line-height:1;
   }
   .fav-wrap{position:relative; width:28px; height:28px}
+  .pino-wrap{display:flex; flex-direction:column; align-items:center; gap:2px}
+  .selo-t{display:inline-block; background:var(--lc-ativa,#888); color:#fff; font-weight:800; font-size:.66rem; line-height:1.25; border-radius:999px; padding:.12rem .42rem; white-space:nowrap; box-shadow:0 1px 4px rgba(0,0,0,.35)}
+  .selo-prog{display:inline-block; background:color-mix(in srgb, var(--surface) 90%, transparent); font-size:.66rem; line-height:1.25; font-weight:800; color:var(--lc-ativa,#888); border:1.5px dashed var(--lc-ativa,#888); border-radius:999px; padding:.12rem .42rem; white-space:nowrap; box-shadow:0 1px 4px rgba(0,0,0,.25)}
   .fav-pulso{
     position:absolute; inset:0; border-radius:50%; z-index:0;
     background:var(--lc-ativa,#888); opacity:.55; pointer-events:none;
@@ -406,22 +409,34 @@ function renderMapa(){
     if(item.ida === favNum) return; // a favorita é a bolinha piscante, não o ponto fixo
     const coord = (pos.paradas || [])[item.ida - 1];
     if(!coord) return;
+    const selo = seloTempoMapa(item.p);
     const m = L.marker(coord, { icon: L.divIcon({
-      className:"", iconSize:[22,22], iconAnchor:[11,11],
-      html:`<div class="parada-ponto">${num}</div>`
+      className:"", iconSize: selo ? [64,44] : [22,22], iconAnchor: selo ? [32,11] : [11,11],
+      html: selo
+        ? `<div class="pino-wrap"><div class="parada-ponto">${num}</div>${selo}</div>`
+        : `<div class="parada-ponto">${num}</div>`
     })}).addTo(camadaMarcadores);
     m.on("click", () => abrirParada(num));
   });
   if(favNum){
     const favExib = numExibidoDeIda(favNum);
+    const favSelo = seloTempoMapa(LINHAS[linhaAtual].paradas[favNum-1]);
     const favMarker = L.marker(pos.fav, { icon: L.divIcon({
-      className:"", iconSize:[28,28], iconAnchor:[14,14],
-      html:`<div class="fav-wrap"><span class="fav-pulso"></span><div class="fav-bola">${favExib}</div></div>`
+      className:"", iconSize: favSelo ? [64,50] : [28,28], iconAnchor: favSelo ? [32,14] : [14,14],
+      html: favSelo
+        ? `<div class="pino-wrap"><div class="fav-wrap"><span class="fav-pulso"></span><div class="fav-bola">${favExib}</div></div>${favSelo}</div>`
+        : `<div class="fav-wrap"><span class="fav-pulso"></span><div class="fav-bola">${favExib}</div></div>`
     })}).addTo(camadaMarcadores);
     favMarker.on("click", () => abrirParada(favExib));
   }
 }
 
+function seloTempoMapa(p){ // selo de tempo do pino do mapa: mesmo formato da lista (v1)
+  if(p[1] === "—") return "";
+  return p[2] === "real"
+    ? `<span class="selo-t">${p[1]}</span>`
+    : `<span class="selo-prog">${horaProgramada(p[1])}</span>`;
+}
 function horaProgramada(txt){ // programado mostra a hora do relógio (agora + minutos que faltam), igual à v1
   if(/^\d{1,2}:\d{2}$/.test(txt)) return txt;
   const m = txt.match(/^(\d+)\s*min$/);
