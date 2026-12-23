@@ -93,8 +93,10 @@
   }
   .mapa-cab .titulo-mapa{
     background:var(--surface); border:1px solid var(--border); border-radius:9px; padding:.32rem .6rem;
-    font-size:.82rem; font-weight:700; box-shadow:var(--shadow);
+    font-family:inherit; font-size:.82rem; font-weight:700; color:var(--text); box-shadow:var(--shadow);
+    cursor:pointer; display:inline-flex; align-items:center; gap:.4rem;
   }
+  .mapa-cab .titulo-mapa .ph-fill{font-size:.95rem; color:var(--muted)}
   .mapa-cab .spacer{flex:1}
   .quad-btn{
     width:38px; height:38px; border-radius:9px; border:1px solid var(--border); background:var(--surface);
@@ -244,7 +246,7 @@
       <div id="osm"></div>
       <div class="tarja-status" id="tarja-status">Ônibus rastreado · atualizado agora</div>
       <div class="mapa-cab">
-        <span class="titulo-mapa" id="mapa-titulo">Santa Cecília → Centro</span>
+        <button class="titulo-mapa" id="mapa-titulo" type="button" title="Alternar sentido (ida e volta)"><span id="mapa-titulo-txt">Santa Cecília → Centro</span><i class="ph-fill ph-arrows-left-right"></i></button>
         <div class="spacer"></div>
         <button class="quad-btn" id="btn-expandir" title="Expandir / encolher o mapa"><i class="ph-fill ph-corners-out"></i></button>
       </div>
@@ -301,10 +303,30 @@ const LINHAS = {
 };
 const FAVS = { "527": 4, "524": 3 }; // nº da parada favoritada por linha (exemplo)
 let linhaAtual = "527";
+let sentidoVolta = false; // false = ida, true = volta (alterna no botão do título do mapa)
 let favoritos = new Set(["527-4","524-3"]);
 let popupAberto = null;
 
 const $ = s => document.querySelector(s);
+
+function sentidoTexto(){
+  const s = LINHAS[linhaAtual].sentido;
+  if(!sentidoVolta) return s;
+  const partes = s.split(" → ");
+  return partes.length === 2 ? partes[1] + " → " + partes[0] : s;
+}
+function paradasNaOrdem(){ // [{p, ida}] na ordem do sentido atual; "ida" é o nº físico da parada
+  const ps = LINHAS[linhaAtual].paradas.map((p,i) => ({ p, ida:i+1 }));
+  return sentidoVolta ? ps.reverse() : ps;
+}
+function numExibidoDeIda(ida){
+  const total = LINHAS[linhaAtual].paradas.length;
+  return sentidoVolta ? total - ida + 1 : ida;
+}
+function numIdaDeExibido(num){
+  const total = LINHAS[linhaAtual].paradas.length;
+  return sentidoVolta ? total - num + 1 : num;
+}
 
 function corAtual(){ return LINHAS[linhaAtual].cor; }
 function aplicarCor(){
@@ -320,6 +342,7 @@ function renderLinhas(){
 
 function selecionarLinha(n){
   linhaAtual = n;
+  sentidoVolta = false; // ao trocar de linha, volta pra ida
   aplicarCor(); renderLinhas(); renderMapa(); renderTrajeto(); renderFavCard();
 }
 
@@ -329,7 +352,7 @@ function renderFavCard(){
   if(!favNum){ $("#fav-card").style.display = "none"; return; }
   $("#fav-card").style.display = "flex";
   const p = dados.paradas[favNum-1];
-  $("#fav-bola").textContent = favNum;
+  $("#fav-bola").textContent = numExibidoDeIda(favNum);
   $("#fav-nome").textContent = p[0];
   $("#fav-linha").textContent = linhaAtual;
   $("#fav-tempo").textContent = p[1];
@@ -364,7 +387,7 @@ function iniciarMapa(){
 }
 
 function renderMapa(){
-  $("#mapa-titulo").textContent = LINHAS[linhaAtual].sentido;
+  $("#mapa-titulo-txt").textContent = sentidoTexto();
   const pos = POSICOES[linhaAtual];
   $("#tarja-status").textContent = (pos.onibus && pos.onibus.length)
     ? "Ônibus rastreado · atualizado agora"
@@ -378,10 +401,12 @@ function renderMapa(){
       html:`<div class="onibus-mapa"><i class="ph-fill ph-bus"></i></div>`
     })}).bindPopup(`<b>Veículo ${cod}</b><br>Linha ${linhaAtual}`).addTo(camadaMarcadores);
   });
-  const favNum = FAVS[linhaAtual];
-  (pos.paradas || []).forEach((coord, i) => {
-    const num = i + 1;
-    if(num === favNum) return; // a favorita é a bolinha piscante, não o ponto fixo
+  const favNum = FAVS[linhaAtual]; // nº físico (ida) da favorita
+  paradasNaOrdem().forEach((item, i) => {
+    const num = i + 1; // nº exibido no sentido atual
+    if(item.ida === favNum) return; // a favorita é a bolinha piscante, não o ponto fixo
+    const coord = (pos.paradas || [])[item.ida - 1];
+    if(!coord) return;
     const m = L.marker(coord, { icon: L.divIcon({
       className:"", iconSize:[22,22], iconAnchor:[11,11],
       html:`<div class="parada-ponto">${num}</div>`
@@ -389,44 +414,46 @@ function renderMapa(){
     m.on("click", () => abrirParada(num));
   });
   if(favNum){
+    const favExib = numExibidoDeIda(favNum);
     const favMarker = L.marker(pos.fav, { icon: L.divIcon({
       className:"", iconSize:[28,28], iconAnchor:[14,14],
-      html:`<div class="fav-wrap"><span class="fav-pulso"></span><div class="fav-bola">${favNum}</div></div>`
+      html:`<div class="fav-wrap"><span class="fav-pulso"></span><div class="fav-bola">${favExib}</div></div>`
     })}).addTo(camadaMarcadores);
-    favMarker.on("click", () => abrirParada(favNum));
+    favMarker.on("click", () => abrirParada(favExib));
   }
 }
 
 function renderTrajeto(){
   const dados = LINHAS[linhaAtual];
   $("#traj-pill").textContent = linhaAtual;
-  $("#traj-sentido").textContent = dados.sentido;
-  $("#traj-lista").innerHTML = dados.paradas.map((p,i) => {
-    const num = i+1;
-    const fav = favoritos.has(linhaAtual+"-"+num);
+  $("#traj-sentido").textContent = sentidoTexto();
+  $("#traj-lista").innerHTML = paradasNaOrdem().map((item,i) => {
+    const num = i+1; // nº exibido no sentido atual
+    const p = item.p;
+    const fav = favoritos.has(linhaAtual+"-"+item.ida);
     const quando = p[2] === "real"
       ? `<div class="t">${p[1]}</div>`
       : `<span class="prog"><i class="ph-fill ph-clock"></i>${p[1]} · programado</span>`;
-    return `<button class="parada" data-num="${num}">
+    return `<button class="parada" data-num="${num}" data-ida="${item.ida}">
       <span class="num">${num}</span>
-      <span class="info"><b>${p[0]}</b><span>Linha ${linhaAtual} · ${dados.sentido}</span></span>
+      <span class="info"><b>${p[0]}</b><span>Linha ${linhaAtual} · ${sentidoTexto()}</span></span>
       <span class="quando">${quando}</span>
-      <span class="estrela ${fav?'on':''}" data-estrela="${num}"><i class="ph-fill ph-star"></i></span>
+      <span class="estrela ${fav?'on':''}" data-estrela="${item.ida}"><i class="ph-fill ph-star"></i></span>
     </button>`;
   }).join("");
   document.querySelectorAll(".parada").forEach(el => {
     el.addEventListener("click", e => {
-      const num = +el.dataset.num;
-      if(e.target.dataset.estrela){ toggleFav(num); renderTrajeto(); return; }
-      abrirParada(num);
+      const estrela = e.target.closest("[data-estrela]");
+      if(estrela){ toggleFav(+estrela.dataset.estrela); renderTrajeto(); return; }
+      abrirParada(+el.dataset.num);
     });
   });
 }
 
-function toggleFav(num){
-  const chave = linhaAtual+"-"+num;
-  if(favoritos.has(chave)){ favoritos.delete(chave); } else { favoritos.add(chave); FAVS[linhaAtual] = num; }
-  renderFavCard();
+function toggleFav(numIda){ // recebe sempre o nº físico (ida) da parada
+  const chave = linhaAtual+"-"+numIda;
+  if(favoritos.has(chave)){ favoritos.delete(chave); } else { favoritos.add(chave); FAVS[linhaAtual] = numIda; }
+  renderFavCard(); renderMapa();
 }
 
 function abrirTrajeto(){ $("#trajeto").classList.add("aberto"); $("#trajeto").setAttribute("aria-hidden","false"); }
@@ -440,15 +467,16 @@ function abrirPopup(html){
 }
 function fecharPopup(){ $("#fundo").classList.remove("visivel"); popupAberto = null; }
 
-function abrirParada(num){
+function abrirParada(num){ // num = nº exibido no sentido atual
   const dados = LINHAS[linhaAtual];
-  const p = dados.paradas[num-1];
-  const fav = favoritos.has(linhaAtual+"-"+num);
-  const tempos = dados.paradas.slice(num-1, num+2).map((q,j) =>
-    `<span class="tp">${q[1]}<small>${q[2]==="real" ? "tempo real" : 'programado <i class="ph-fill ph-clock"></i>'}</small></span>`).join("");
+  const ida = numIdaDeExibido(num);
+  const p = dados.paradas[ida-1];
+  const fav = favoritos.has(linhaAtual+"-"+ida);
+  const tempos = paradasNaOrdem().slice(num-1, num+2).map((item) => { const q = item.p;
+    return `<span class="tp">${q[1]}<small>${q[2]==="real" ? "tempo real" : 'programado <i class="ph-fill ph-clock"></i>'}</small></span>`; }).join("");
   abrirPopup(`
     <h3>${p[0]}</h3>
-    <div class="linha-info">Parada ${num} · Linha ${linhaAtual} · ${dados.sentido}</div>
+    <div class="linha-info">Parada ${num} · Linha ${linhaAtual} · ${sentidoTexto()}</div>
     <div class="tempos">${tempos}</div>
     <div class="acoes">
       <button class="fechar" data-acao="fechar"><i class="ph-fill ph-x"></i></button>
@@ -456,7 +484,7 @@ function abrirParada(num){
       <button class="primario" data-acao="fav"><i class="ph-fill ph-star"></i>${fav ? "Favoritada" : "Favoritar"}</button>
     </div>`);
   $("#popup").querySelector('[data-acao="fechar"]').addEventListener("click", fecharPopup);
-  $("#popup").querySelector('[data-acao="fav"]').addEventListener("click", () => { toggleFav(num); fecharPopup(); renderTrajeto(); });
+  $("#popup").querySelector('[data-acao="fav"]').addEventListener("click", () => { toggleFav(ida); fecharPopup(); renderTrajeto(); });
   $("#popup").querySelector('[data-acao="ajuste"]').addEventListener("click", () => {
     $("#popup").querySelector('[data-acao="ajuste"]').innerHTML = '<i class="ph-fill ph-check"></i>Pedido registrado';
   });
@@ -478,6 +506,10 @@ function abrirConta(){
   $("#popup").querySelectorAll('[data-acao="fechar"]').forEach(b => b.addEventListener("click", fecharPopup));
 }
 
+$("#mapa-titulo").addEventListener("click", () => {
+  sentidoVolta = !sentidoVolta;
+  renderMapa(); renderTrajeto(); renderFavCard();
+});
 $("#pe-trajeto").addEventListener("click", abrirTrajeto);
 $("#btn-fechar-trajeto").addEventListener("click", fecharTrajeto);
 $("#btn-conta").addEventListener("click", abrirConta);
