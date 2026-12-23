@@ -324,7 +324,7 @@
       <div class="tarja-status" id="tarja-status">Ônibus rastreado · atualizado agora</div>
       <div class="mapa-cab">
         <button class="titulo-mapa" id="mapa-titulo" type="button" title="Alternar sentido (ida e volta)"><span id="mapa-titulo-txt">Santa Cecília → Centro</span><i class="ph-fill ph-arrows-left-right"></i></button>
-        <button class="variante-btn" id="btn-variante" type="button" title="Trocar a variante desta linha"><span id="variante-txt"></span><i class="ph-fill ph-caret-down"></i></button>
+        <button class="variante-btn" id="btn-variante" type="button" title="Trocar a variante desta linha"><i class="ph-fill ph-git-branch"></i><span id="variante-txt"></span><i class="ph-fill ph-caret-down"></i></button>
         <div class="spacer"></div>
         <button class="quad-btn" id="btn-expandir" title="Expandir / encolher o mapa"><i class="ph-fill ph-corners-out"></i></button>
       </div>
@@ -368,8 +368,8 @@ const LINHAS = {
     ["Rua Halfeld, 520 — Centro","14 min","prog"],["Praça da Estação — Centro","17 min","prog"]]},
   "524": { cor:"#b3261e", nome:"São Mateus", sentido:"São Mateus → Centro",
     variantes:[
-      { id:"extensao", rotulo:"Com extensão · Santa Cecília", sem:[] },
-      { id:"normal", rotulo:"São Mateus (sem extensão)", sem:[1,2] }
+      { id:"extensao", rotulo:"Com extensão · Santa Cecília", curto:"Com extensão", sem:[] },
+      { id:"normal", rotulo:"São Mateus (sem extensão)", curto:"Sem extensão", sem:[1,2] }
     ],
     paradas:[
     ["Rua Dr. Adair Calaes Lessa, 119 — Santa Cecília","3 min","real"],["Rua Santa Cecília, 240 — Santa Cecília","5 min","real"],
@@ -495,10 +495,10 @@ function iniciarMapa(){
 
 function renderMapa(){
   if(!LINHAS[linhaAtual] || !POSICOES[linhaAtual]) return;
-  $("#mapa-titulo-txt").textContent = sentidoTexto();
+  $("#mapa-titulo-txt").textContent = sentidoVolta ? "Volta" : "Ida";
   const vAtual = varianteAtual(linhaAtual);
   $("#btn-variante").style.display = vAtual ? "inline-flex" : "none";
-  if(vAtual) $("#variante-txt").textContent = vAtual.rotulo;
+  if(vAtual) $("#variante-txt").textContent = vAtual.curto || "Variante";
   const pos = POSICOES[linhaAtual];
   const rastreando = RASTREAR[linhaAtual] !== false;
   $("#tarja-status").textContent = !rastreando
