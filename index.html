@@ -102,6 +102,26 @@
     width:28px; height:28px; border-radius:50%;
     background:var(--lc-ativa,#888); color:#fff; border:2px solid #fff; display:grid; place-items:center;
     font-size:.72rem; font-weight:800; cursor:pointer; box-shadow:var(--shadow);
+    position:relative; z-index:1;
+  }
+  .parada-ponto{
+    width:12px; height:12px; border-radius:50%;
+    background:var(--lc-ativa,#888); border:2px solid #fff;
+    box-shadow:0 1px 4px rgba(0,0,0,.35); cursor:pointer;
+  }
+  .fav-wrap{position:relative; width:28px; height:28px}
+  .fav-pulso{
+    position:absolute; inset:0; border-radius:50%; z-index:0;
+    background:var(--lc-ativa,#888); opacity:.55; pointer-events:none;
+    animation:fav-pulsar 1.6s ease-out infinite;
+  }
+  @keyframes fav-pulsar{
+    0%{transform:scale(1); opacity:.55}
+    70%{transform:scale(2.1); opacity:0}
+    100%{transform:scale(2.1); opacity:0}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .fav-pulso{animation:none; opacity:0}
   }
   .trajeto-btn{
     position:absolute; left:50%; transform:translateX(-50%); bottom:.7rem; z-index:12;
@@ -311,11 +331,18 @@ function renderFavCard(){
 /* ---------- Mapa OpenStreetMap (Leaflet) ---------- */
 const CENTRO_JF = [-21.764, -43.349]; // Santa Cecília, Juiz de Fora
 const POSICOES = { // coordenadas de exemplo, próximas ao centro do mapa
-  "112": { onibus:[[-21.7618,-43.3521],[-21.7658,-43.3458]], fav:[-21.7635,-43.3482] },
-  "115": { onibus:[[-21.7628,-43.3505],[-21.7665,-43.3472]], fav:[-21.7644,-43.3491] },
-  "524": { onibus:[[-21.7631,-43.3518],[-21.7652,-43.3460]], fav:[-21.7640,-43.3476] },
-  "527": { onibus:[[-21.7625,-43.3515],[-21.7660,-43.3465]], fav:[-21.7648,-43.3480] },
-  "404": { onibus:[[-21.7620,-43.3498],[-21.7668,-43.3488]], fav:[-21.7638,-43.3502] }
+  "112": { onibus:[[-21.7618,-43.3521],[-21.7658,-43.3458]], fav:[-21.7635,-43.3482],
+    paradas:[[-21.7595,-43.3540],[-21.7610,-43.3518],[-21.7628,-43.3498],[-21.7648,-43.3472]] },
+  "115": { onibus:[[-21.7628,-43.3505],[-21.7665,-43.3472]], fav:[-21.7644,-43.3491],
+    paradas:[[-21.7600,-43.3538],[-21.7618,-43.3515],[-21.7635,-43.3495],[-21.7655,-43.3470]] },
+  "524": { onibus:[[-21.7631,-43.3518],[-21.7652,-43.3460]], fav:[-21.7640,-43.3476],
+    paradas:[[-21.7608,-43.3535],[-21.7625,-43.3505],[-21.7640,-43.3476],[-21.7658,-43.3450]] },
+  "527": { onibus:[[-21.7625,-43.3515],[-21.7660,-43.3465]], fav:[-21.7648,-43.3480],
+    paradas:[[-21.7590,-43.3548],[-21.7605,-43.3530],[-21.7623,-43.3505],[-21.7648,-43.3480],
+             [-21.7665,-43.3468],[-21.7680,-43.3458],[-21.7692,-43.3450],[-21.7705,-43.3442],
+             [-21.7718,-43.3435],[-21.7730,-43.3428]] },
+  "404": { onibus:[[-21.7620,-43.3498],[-21.7668,-43.3488]], fav:[-21.7638,-43.3502],
+    paradas:[[-21.7605,-43.3528],[-21.7628,-43.3505],[-21.7650,-43.3480]] }
 };
 let mapaOSM = null, camadaMarcadores = null;
 
@@ -342,10 +369,19 @@ function renderMapa(){
     })}).bindPopup(`<b>Veículo ${cod}</b><br>Linha ${linhaAtual}`).addTo(camadaMarcadores);
   });
   const favNum = FAVS[linhaAtual];
+  (pos.paradas || []).forEach((coord, i) => {
+    const num = i + 1;
+    if(num === favNum) return; // a favorita é a bolinha piscante, não o ponto fixo
+    const m = L.marker(coord, { icon: L.divIcon({
+      className:"", iconSize:[12,12], iconAnchor:[6,6],
+      html:`<div class="parada-ponto"></div>`
+    })}).addTo(camadaMarcadores);
+    m.on("click", () => abrirParada(num));
+  });
   if(favNum){
     const favMarker = L.marker(pos.fav, { icon: L.divIcon({
       className:"", iconSize:[28,28], iconAnchor:[14,14],
-      html:`<div class="fav-bola">${favNum}</div>`
+      html:`<div class="fav-wrap"><span class="fav-pulso"></span><div class="fav-bola">${favNum}</div></div>`
     })}).addTo(camadaMarcadores);
     favMarker.on("click", () => abrirParada(favNum));
   }
