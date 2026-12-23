@@ -50,10 +50,12 @@
   }
   .linhas::-webkit-scrollbar{display:none}
   .linha-chip{
-    flex:0 0 auto; border:2px solid var(--lc,#888); color:var(--lc,#888); background:var(--chip-bg);
-    font-weight:800; font-size:1rem; padding:.42rem .95rem; border-radius:999px; cursor:pointer;
+    flex:0 0 auto; border:2px solid var(--lc,#888); color:#fff; background:var(--lc,#888);
+    font-weight:800; font-size:1rem; padding:.42rem .95rem; border-radius:9px; cursor:pointer;
   }
-  .linha-chip.ativa{background:var(--lc,#888); color:#fff}
+  .linha-chip.ativa{
+    box-shadow:0 0 0 2px var(--surface), 0 0 0 4px var(--lc,#888), 0 3px 8px rgba(0,0,0,.30);
+  }
 
   /* ---------- Card favorito ---------- */
   .fav-card{
