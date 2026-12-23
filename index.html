@@ -82,10 +82,13 @@
   .tarja-status{
     position:absolute; bottom:0; left:0; right:0; height:34px; z-index:11;
     background:var(--lc-ativa,#888); color:#fff;
-    display:flex; align-items:center; justify-content:center;
+    display:flex; align-items:center; justify-content:center; gap:.45rem;
     font-size:.82rem; font-weight:700; letter-spacing:.2px; text-align:center;
     padding:0 .6rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
+  .live-dot{width:9px; height:9px; border-radius:50%; background:#fff; opacity:.45; flex:none}
+  .live-dot.on{background:#22c55e; opacity:1; box-shadow:0 0 0 2px rgba(255,255,255,.35); animation:pulsa-dot 1.6s ease-in-out infinite}
+  @keyframes pulsa-dot{0%,100%{transform:scale(1)}50%{transform:scale(1.45)}}
   .mapa-cab{
     position:absolute; top:0; left:0; right:0; display:flex; align-items:center; gap:.5rem;
     padding:.5rem .6rem; z-index:12;
@@ -319,7 +322,7 @@
   <section class="mapa-wrap" id="mapa-wrap">
     <div class="mapa" id="mapa">
       <div id="osm"></div>
-      <div class="tarja-status" id="tarja-status">Ônibus rastreado · atualizado agora</div>
+      <div class="tarja-status" id="tarja-status"><span class="live-dot on" id="live-dot"></span><span id="tarja-txt">Ônibus rastreado · atualizado agora</span></div>
       <div class="mapa-cab">
         <button class="titulo-mapa" id="mapa-titulo" type="button" title="Alternar sentido (ida e volta)"><span id="mapa-titulo-txt">Santa Cecília → Centro</span><i class="ph-fill ph-arrows-left-right"></i></button>
         <button class="variante-btn" id="btn-variante" type="button" title="Trocar a variante desta linha"><i class="ph-fill ph-git-branch"></i><span id="variante-txt"></span><i class="ph-fill ph-caret-down"></i></button>
@@ -499,11 +502,13 @@ function renderMapa(){
   if(vAtual) $("#variante-txt").textContent = vAtual.curto || "Variante";
   const pos = POSICOES[linhaAtual];
   const rastreando = RASTREAR[linhaAtual] !== false;
-  $("#tarja-status").textContent = !rastreando
+  const temOnibus = rastreando && pos.onibus && pos.onibus.length;
+  $("#tarja-txt").textContent = !rastreando
     ? "Rastrear desligado nesta linha"
-    : (pos.onibus && pos.onibus.length)
+    : temOnibus
       ? "Ônibus rastreado · atualizado agora"
       : "Sem veículo rastreado agora";
+  $("#live-dot").className = "live-dot" + (temOnibus ? " on" : "");
   if(!mapaOSM || !camadaMarcadores) return;
   camadaMarcadores.clearLayers();
   (rastreando ? pos.onibus : []).forEach((coord, i) => {
