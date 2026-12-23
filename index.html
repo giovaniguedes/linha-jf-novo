@@ -123,12 +123,6 @@
   @media (prefers-reduced-motion: reduce){
     .fav-pulso{animation:none; opacity:0}
   }
-  .trajeto-btn{
-    position:absolute; left:50%; transform:translateX(-50%); bottom:.7rem; z-index:12;
-    background:var(--accent); color:#fff; border:none; border-radius:999px; padding:.6rem 1.2rem;
-    font-size:.95rem; font-weight:700; cursor:pointer; box-shadow:var(--shadow);
-  }
-
   /* ---------- Painel Trajeto ---------- */
   .trajeto{
     position:absolute; z-index:20; background:var(--surface); display:flex; flex-direction:column;
@@ -240,7 +234,6 @@
         <div class="spacer"></div>
         <button class="quad-btn" id="btn-expandir" title="Expandir / encolher o mapa"><i class="ph-fill ph-corners-out"></i></button>
       </div>
-      <button class="trajeto-btn" id="btn-trajeto">Trajeto</button>
     </div>
 
     <aside class="trajeto" id="trajeto" aria-hidden="true">
@@ -468,7 +461,6 @@ function abrirConta(){
   $("#popup").querySelectorAll('[data-acao="fechar"]').forEach(b => b.addEventListener("click", fecharPopup));
 }
 
-$("#btn-trajeto").addEventListener("click", abrirTrajeto);
 $("#pe-trajeto").addEventListener("click", abrirTrajeto);
 $("#btn-fechar-trajeto").addEventListener("click", fecharTrajeto);
 $("#btn-conta").addEventListener("click", abrirConta);
