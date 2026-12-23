@@ -79,6 +79,13 @@
   .leaflet-div-icon{background:transparent; border:none}
   .leaflet-bottom{bottom:36px}
   html[data-theme="dark"] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88)}
+  .leaflet-control-attribution{
+    font-size:9px !important; line-height:1.3; padding:1px 5px;
+    background:rgba(255,255,255,.55) !important; color:#555 !important;
+  }
+  .leaflet-control-attribution a{color:#555 !important}
+  html[data-theme="dark"] .leaflet-control-attribution{background:rgba(20,20,20,.55) !important; color:#bbb !important}
+  html[data-theme="dark"] .leaflet-control-attribution a{color:#bbb !important}
   .trajeto-mapa-btn{
     position:absolute; bottom:.6rem; left:.6rem; z-index:11;
     background:var(--lc-ativa,#888); color:#fff; border:none; border-radius:999px;
@@ -483,6 +490,7 @@ let mapaOSM = null, camadaMarcadores = null;
 function iniciarMapa(){
   if(!window.L) return;
   mapaOSM = L.map("osm", { zoomControl:false }).setView(CENTRO_JF, 15);
+  mapaOSM.attributionControl.setPrefix(false);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
