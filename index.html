@@ -94,14 +94,9 @@
     color:var(--text); font-size:17px; cursor:pointer; box-shadow:var(--shadow); display:grid; place-items:center;
   }
   .onibus-mapa{
-    position:relative; width:34px; height:34px; border-radius:10px;
-    background:var(--surface); border:2px solid var(--lc-ativa,#888); display:grid; place-items:center; font-size:19px; color:var(--text);
-    box-shadow:var(--shadow);
-  }
-  .onibus-mapa::after{
-    content:attr(data-cod); position:absolute; top:100%; left:50%; transform:translateX(-50%); margin-top:2px;
-    background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:0 .3rem;
-    font-size:.62rem; font-weight:700; white-space:nowrap;
+    width:30px; height:30px; display:grid; place-items:center;
+    font-size:28px; color:var(--lc-ativa,#888);
+    text-shadow:0 0 4px rgba(255,255,255,.95), 0 0 2px rgba(255,255,255,.95), 0 1px 3px rgba(255,255,255,.8);
   }
   .fav-bola{
     width:28px; height:28px; border-radius:50%;
@@ -342,9 +337,9 @@ function renderMapa(){
   pos.onibus.forEach((coord, i) => {
     const cod = linhaAtual + (i === 0 ? "04" : "11");
     L.marker(coord, { icon: L.divIcon({
-      className:"", iconSize:[34,34], iconAnchor:[17,17],
-      html:`<div class="onibus-mapa" data-cod="${cod}"><i class="ph-fill ph-bus"></i></div>`
-    })}).addTo(camadaMarcadores);
+      className:"", iconSize:[30,30], iconAnchor:[15,15],
+      html:`<div class="onibus-mapa"><i class="ph-fill ph-bus"></i></div>`
+    })}).bindPopup(`<b>Veículo ${cod}</b><br>Linha ${linhaAtual}`).addTo(camadaMarcadores);
   });
   const favNum = FAVS[linhaAtual];
   if(favNum){
