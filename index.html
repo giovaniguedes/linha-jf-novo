@@ -305,10 +305,10 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const LINHAS = {
-  "112": { cor:"#1e40af", nome:"Mundo Novo / Santa Terezinha", sentido:"Mundo Novo → Centro", paradas:[
+  "112": { cor:"#1e40af", nome:"Mundo Novo / Santa Terezinha", sentido:"Mundo Novo → Santa Terezinha", paradas:[
     ["Rua das Hortênsias, 210 — Mundo Novo","12 min","real"],["Av. dos Bandeirantes, 640","15 min","real"],
     ["Rua Santa Terezinha, 455","18 min","prog"],["Praça da Estação — Centro","21 min","prog"]]},
-  "115": { cor:"#0284c7", nome:"Mundo Novo / Quintas da Avenida", sentido:"Santa Terezinha → Centro", paradas:[
+  "115": { cor:"#0284c7", nome:"Mundo Novo / Quintas da Avenida", sentido:"Mundo Novo → Quintas da Avenida", paradas:[
     ["Rua Santa Terezinha, 1020","8 min","real"],["Av. Rui Barbosa, 730","11 min","real"],
     ["Rua Halfeld, 520 — Centro","14 min","prog"],["Praça da Estação — Centro","17 min","prog"]]},
   "524": { cor:"#b3261e", nome:"São Mateus", sentido:"São Mateus → Centro", paradas:[
@@ -325,9 +325,6 @@ const LINHAS = {
     ["Praça da Estação — Centro","09:48","prog"],
     ["Av. Francisco Bernardino, 280","09:52","prog"],
     ["Terminal Centro","09:55","prog"]]},
-  "404": { cor:"#0f766e", nome:"Vila Ideal", sentido:"Vila Ideal → Centro", paradas:[
-    ["Rua Vila Ideal, 150","10 min","real"],["Av. Brasil, 3120","14 min","prog"],
-    ["Praça da Estação — Centro","18 min","prog"]]}
 };
 const FAVS = { "527": 4, "524": 3 }; // nº da parada favoritada por linha (exemplo)
 let linhaAtual = "527";
@@ -399,8 +396,6 @@ const POSICOES = { // coordenadas de exemplo, próximas ao centro do mapa
     paradas:[[-21.7590,-43.3548],[-21.7605,-43.3530],[-21.7623,-43.3505],[-21.7648,-43.3480],
              [-21.7665,-43.3468],[-21.7680,-43.3458],[-21.7692,-43.3450],[-21.7705,-43.3442],
              [-21.7718,-43.3435],[-21.7730,-43.3428]] },
-  "404": { onibus:[], fav:[-21.7638,-43.3502],
-    paradas:[[-21.7605,-43.3528],[-21.7628,-43.3505],[-21.7650,-43.3480]] }
 };
 let mapaOSM = null, camadaMarcadores = null;
 
@@ -565,7 +560,7 @@ function abrirConta(){
     <h3>Minha conta</h3>
     <div class="linha-info">giovaniguedes · administrador</div>
     <div class="tempos">
-      <span class="tp">5<small>linhas cadastradas</small></span>
+      <span class="tp">4<small>linhas cadastradas</small></span>
       <span class="tp">2<small>favoritos</small></span>
     </div>
     <div class="acoes">
