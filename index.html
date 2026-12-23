@@ -347,7 +347,7 @@
 
 <footer>
   <button class="ativo"><span class="ic"><i class="ph-fill ph-map-pin"></i></span>Minha localização</button>
-  <button id="pe-trajeto"><span class="ic"><i class="ph-fill ph-path"></i></span>Trajeto</button>
+  <button id="pe-horarios"><span class="ic"><i class="ph-fill ph-clock"></i></span>Horários</button>
   <button id="pe-conta"><span class="ic"><i class="ph-fill ph-user-circle"></i></span>Conta</button>
 </footer>
 
@@ -858,7 +858,7 @@ $("#mapa-titulo").addEventListener("click", () => {
   sentidoVolta = !sentidoVolta;
   renderMapa(); renderTrajeto(); renderFavCard();
 });
-$("#pe-trajeto").addEventListener("click", abrirTrajeto);
+$("#pe-horarios").addEventListener("click", () => abrirHorarios(linhaAtual));
 $("#btn-trajeto-mapa").addEventListener("click", abrirTrajeto);
 $("#btn-fechar-trajeto").addEventListener("click", fecharTrajeto);
 $("#btn-itinerario").addEventListener("click", abrirItinerarios);
