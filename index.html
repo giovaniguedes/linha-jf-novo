@@ -45,13 +45,12 @@
 
   /* ---------- Seletor de linhas ---------- */
   .linhas{
-    display:flex; gap:.5rem; padding:.6rem .8rem; overflow-x:auto; background:var(--surface);
-    border-bottom:1px solid var(--border); scrollbar-width:none; z-index:35; position:relative;
+    display:flex; flex-wrap:nowrap; gap:.4rem; padding:.6rem .8rem; background:var(--surface);
+    border-bottom:1px solid var(--border); z-index:35; position:relative;
   }
-  .linhas::-webkit-scrollbar{display:none}
   .linha-chip{
-    flex:0 0 auto; border:2px solid var(--lc,#888); color:#fff; background:var(--lc,#888);
-    font-weight:800; font-size:1rem; padding:.42rem .95rem; border-radius:9px; cursor:pointer;
+    flex:1 1 0; min-width:0; text-align:center; border:2px solid var(--lc,#888); color:#fff; background:var(--lc,#888);
+    font-weight:800; font-size:.95rem; padding:.38rem .15rem; border-radius:9px; cursor:pointer;
   }
   .linha-chip.ativa{
     box-shadow:0 0 0 2px var(--surface), 0 0 0 4px var(--lc,#888), 0 3px 8px rgba(0,0,0,.30);
