@@ -605,7 +605,7 @@ function abrirItinerarios(){
   }).join("");
   abrirPopup(`
     <h3>Itinerários</h3>
-    <div class="linha-info">Linhas cadastradas na sua conta — toque numa linha pra ver os horários da PJF</div>
+    <div class="linha-info">Linhas cadastradas na sua conta (${nums.length} de 4) — toque numa linha pra ver os horários da PJF</div>
     <div class="itin-lista">${itens || '<div class="vazio">Nenhuma linha cadastrada.</div>'}</div>
     <div class="acoes">
       <button class="fechar" data-acao="fechar"><i class="ph-fill ph-x"></i></button>
@@ -733,11 +733,19 @@ function abrirCadastro(){
   const btnAdd = pop.querySelector('[data-acao="add"]');
   const valida = () => {
     const n = inp.value.trim();
-    if(!n){ aviso.textContent = "A linha entra na sua conta com a cor padrão."; btnAdd.disabled = true; return; }
+    const cheia = Object.keys(LINHAS).length >= 4;
+    if(!n){
+      aviso.textContent = cheia
+        ? "Limite de 4 linhas por conta — remova uma na lista pra cadastrar outra."
+        : "A linha entra na sua conta com a cor padrão.";
+      btnAdd.disabled = true; return;
+    }
     if(LINHAS[n]){ aviso.textContent = "A linha " + n + " já está cadastrada."; btnAdd.disabled = true; return; }
-    if(CATALOGO[n]){ aviso.textContent = n + " · " + CATALOGO[n]; btnAdd.disabled = false; return; }
-    aviso.textContent = "Linha não encontrada na base."; btnAdd.disabled = true;
+    if(!CATALOGO[n]){ aviso.textContent = "Linha não encontrada na base."; btnAdd.disabled = true; return; }
+    if(cheia){ aviso.textContent = "Limite de 4 linhas atingido — remova uma pra cadastrar a " + n + " (" + CATALOGO[n] + ")."; btnAdd.disabled = true; return; }
+    aviso.textContent = n + " · " + CATALOGO[n]; btnAdd.disabled = false;
   };
+  valida();
   btnAdd.disabled = true;
   inp.addEventListener("input", valida);
   btnAdd.addEventListener("click", () => {
