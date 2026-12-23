@@ -198,8 +198,16 @@
   .fundo.visivel{display:flex}
   .popup{
     background:var(--surface); color:var(--text); width:100%; max-width:480px; border-radius:16px 16px 0 0;
-    padding:1rem 1.1rem 1.2rem; box-shadow:var(--shadow);
+    padding:1rem 1.1rem 1.2rem; box-shadow:var(--shadow); position:relative;
   }
+  .popup .popup-x{
+    position:absolute; top:.65rem; right:.65rem; width:38px; height:38px; flex:none;
+    border-radius:50%; padding:0; display:grid; place-items:center; font-size:17px;
+    background:var(--surface2); border:1px solid var(--border); color:var(--text);
+    cursor:pointer; z-index:2;
+  }
+  .popup h3{padding-right:2.6rem}
+  .popup .acoes .fechar{display:none}
   @media (min-width:768px){ .fundo{align-items:center} .popup{border-radius:16px} }
   .popup h3{margin:.1rem 0 .4rem; font-size:1.05rem}
   .popup .linha-info{font-size:.85rem; color:var(--muted); margin-bottom:.6rem}
@@ -339,6 +347,11 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
+// Tema salvo no aparelho: aplica antes de renderizar pra não piscar
+try{
+  const temaSalvo = localStorage.getItem("ljf-tema");
+  if(temaSalvo === "dark" || temaSalvo === "light") document.documentElement.dataset.theme = temaSalvo;
+}catch(e){}
 const LINHAS = {
   "112": { cor:"#1e40af", nome:"Mundo Novo / Santa Terezinha", sentido:"Mundo Novo → Santa Terezinha", paradas:[
     ["Rua das Hortênsias, 210 — Mundo Novo","12 min","real"],["Av. dos Bandeirantes, 640","15 min","real"],
@@ -558,7 +571,8 @@ function fecharTrajeto(){ $("#trajeto").classList.remove("aberto"); $("#trajeto"
 
 function abrirPopup(html){
   fecharTrajeto();
-  $("#popup").innerHTML = html;
+  $("#popup").innerHTML = html + '<button class="popup-x" id="popup-x" title="Fechar"><i class="ph-fill ph-x"></i></button>';
+  $("#popup-x").addEventListener("click", fecharPopup);
   $("#fundo").classList.add("visivel");
   popupAberto = true;
 }
@@ -807,13 +821,19 @@ function atualizaRelogio(){
 }
 atualizaRelogio();
 setInterval(atualizaRelogio, 30000);
+function sincronizaIconeTema(){
+  const escuro = document.documentElement.dataset.theme === "dark";
+  $("#btn-tema").innerHTML = escuro ? '<i class="ph-fill ph-sun"></i>' : '<i class="ph-fill ph-moon"></i>';
+}
 $("#btn-tema").addEventListener("click", () => {
   const html = document.documentElement;
   const escuro = html.dataset.theme !== "dark";
   html.dataset.theme = escuro ? "dark" : "light";
-  $("#btn-tema").innerHTML = escuro ? '<i class="ph-fill ph-sun"></i>' : '<i class="ph-fill ph-moon"></i>';
+  try{ localStorage.setItem("ljf-tema", html.dataset.theme); }catch(e){}
+  sincronizaIconeTema();
 });
 
+sincronizaIconeTema();
 aplicarCor(); renderLinhas(); iniciarMapa(); renderMapa(); renderTrajeto(); renderFavCard();
 </script>
 </body>
