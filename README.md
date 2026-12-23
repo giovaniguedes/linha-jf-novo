@@ -8,12 +8,14 @@ da reconstrução definitiva na tecnologia do BR05 v2
 
 ## O que tem aqui
 
-- `index.html` — página única, responsiva (celular primeiro), sem
-  dependências externas: mapa é um desenho em CSS/SVG (sem Leaflet e sem
-  tiles), tema claro/escuro alternável, painel Trajeto sobre o mapa,
-  popups de parada e de conta.
-- Todos os dados exibidos (linhas, paradas, horários, tempos, códigos de
-  veículo) são **dados de exemplo**, apenas para validação visual.
+- `index.html` — página única, responsiva (celular primeiro): o mapa é
+  **OpenStreetMap real via Leaflet** (CDN unpkg, tiles
+  `tile.openstreetmap.org`), centrado em Juiz de Fora (Santa Cecília),
+  com marcadores dos ônibus e da parada favorita; tema claro/escuro
+  alternável, painel Trajeto sobre o mapa, popups de parada e de conta.
+- As posições dos marcadores e todos os dados exibidos (linhas, paradas,
+  horários, tempos, códigos de veículo) continuam sendo **dados de
+  exemplo**, apenas para validação visual — o mapa em si é real.
 
 ## Regras deste protótipo
 

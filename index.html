@@ -4,17 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Linha JF</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
   :root{
     --bg:#f4f6f8; --surface:#ffffff; --surface2:#eef1f4; --text:#17202a; --muted:#5d6d7e;
     --border:#d5dbdb; --accent:#1a5276; --shadow:0 8px 28px rgba(0,0,0,.18);
-    --map-bg:#e8efe4; --map-road:#ffffff; --map-road2:#d9e2d0; --map-block:#dde8d5;
+    --map-bg:#e8efe4;
     --chip-bg:#ffffff;
   }
   html[data-theme="dark"]{
     --bg:#10161c; --surface:#1a232d; --surface2:#232f3b; --text:#ecf0f1; --muted:#9fb0c0;
     --border:#33424f; --accent:#5dade2; --shadow:0 8px 28px rgba(0,0,0,.55);
-    --map-bg:#1d2a22; --map-road:#33473a; --map-road2:#2a3a30; --map-block:#243528;
+    --map-bg:#1d2a22;
     --chip-bg:#1a232d;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
@@ -70,7 +71,10 @@
   .mapa-wrap{flex:1; position:relative; margin:.6rem .8rem .8rem; border-radius:14px; overflow:hidden; border:1px solid var(--border); min-height:300px}
   .mapa-wrap.expandido{position:fixed; inset:0; margin:0; border-radius:0; z-index:60}
   .mapa{position:absolute; inset:0; background:var(--map-bg)}
-  .mapa svg.ruas{position:absolute; inset:0; width:100%; height:100%}
+  #osm{position:absolute; inset:0; z-index:1}
+  .leaflet-container{background:var(--map-bg); font:inherit}
+  .leaflet-div-icon{background:transparent; border:none}
+  html[data-theme="dark"] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88)}
   .mapa-cab{
     position:absolute; top:0; left:0; right:0; display:flex; align-items:center; gap:.5rem;
     padding:.5rem .6rem; z-index:12;
@@ -85,7 +89,7 @@
     color:var(--text); font-size:17px; cursor:pointer; box-shadow:var(--shadow); display:grid; place-items:center;
   }
   .onibus-mapa{
-    position:absolute; transform:translate(-50%,-50%); z-index:8; width:34px; height:34px; border-radius:10px;
+    position:relative; width:34px; height:34px; border-radius:10px;
     background:var(--surface); border:2px solid var(--lc-ativa,#888); display:grid; place-items:center; font-size:17px;
     box-shadow:var(--shadow);
   }
@@ -95,7 +99,7 @@
     font-size:.62rem; font-weight:700; white-space:nowrap;
   }
   .fav-bola{
-    position:absolute; transform:translate(-50%,-50%); z-index:9; width:28px; height:28px; border-radius:50%;
+    width:28px; height:28px; border-radius:50%;
     background:var(--lc-ativa,#888); color:#fff; border:2px solid #fff; display:grid; place-items:center;
     font-size:.72rem; font-weight:800; cursor:pointer; box-shadow:var(--shadow);
   }
@@ -206,27 +210,12 @@
 <main>
   <section class="mapa-wrap" id="mapa-wrap">
     <div class="mapa" id="mapa">
-      <svg class="ruas" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <g stroke="var(--map-road2)" stroke-width="3">
-          <path d="M0,22 H100"/><path d="M0,55 H100"/><path d="M0,82 H100"/>
-          <path d="M18,0 V100"/><path d="M48,0 V100"/><path d="M76,0 V100"/>
-        </g>
-        <g stroke="var(--map-road)" stroke-width="1.6">
-          <path d="M0,38 H100"/><path d="M0,68 H100"/>
-          <path d="M33,0 V100"/><path d="M62,0 V100"/><path d="M88,0 V100"/>
-          <path d="M0,90 C30,84 60,94 100,86"/>
-        </g>
-        <g fill="var(--map-block)">
-          <rect x="2" y="3" width="13" height="16" rx="1.5"/><rect x="52" y="26" width="20" height="9" rx="1.5"/>
-          <rect x="80" y="58" width="15" height="10" rx="1.5"/><rect x="21" y="71" width="9" height="8" rx="1.5"/>
-        </g>
-      </svg>
+      <div id="osm"></div>
       <div class="mapa-cab">
         <span class="titulo-mapa" id="mapa-titulo">Santa Cecília → Centro</span>
         <div class="spacer"></div>
         <button class="quad-btn" id="btn-expandir" title="Expandir / encolher o mapa">⛶</button>
       </div>
-      <div id="camada-mapa"></div>
       <button class="trajeto-btn" id="btn-trajeto">Trajeto</button>
     </div>
 
@@ -252,6 +241,7 @@
   <div class="popup" id="popup"></div>
 </div>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const LINHAS = {
   "112": { cor:"#2471a3", sentido:"Mundo Novo → Centro", paradas:[
@@ -314,20 +304,47 @@ function renderFavCard(){
   $("#fav-tempo").textContent = p[1];
 }
 
+/* ---------- Mapa OpenStreetMap (Leaflet) ---------- */
+const CENTRO_JF = [-21.764, -43.349]; // Santa Cecília, Juiz de Fora
+const POSICOES = { // coordenadas de exemplo, próximas ao centro do mapa
+  "112": { onibus:[[-21.7618,-43.3521],[-21.7658,-43.3458]], fav:[-21.7635,-43.3482] },
+  "115": { onibus:[[-21.7628,-43.3505],[-21.7665,-43.3472]], fav:[-21.7644,-43.3491] },
+  "524": { onibus:[[-21.7631,-43.3518],[-21.7652,-43.3460]], fav:[-21.7640,-43.3476] },
+  "527": { onibus:[[-21.7625,-43.3515],[-21.7660,-43.3465]], fav:[-21.7648,-43.3480] },
+  "404": { onibus:[[-21.7620,-43.3498],[-21.7668,-43.3488]], fav:[-21.7638,-43.3502] }
+};
+let mapaOSM = null, camadaMarcadores = null;
+
+function iniciarMapa(){
+  if(!window.L) return;
+  mapaOSM = L.map("osm", { zoomControl:false }).setView(CENTRO_JF, 15);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(mapaOSM);
+  camadaMarcadores = L.layerGroup().addTo(mapaOSM);
+}
+
 function renderMapa(){
-  const posicoesOnibus = [[30,34],[63,58]];
-  const cods = ["52704","52711"];
-  let html = posicoesOnibus.map((p,i) =>
-    `<div class="onibus-mapa" style="left:${p[0]}%;top:${p[1]}%" data-cod="${cods[i]}">🚌</div>`).join("");
+  $("#mapa-titulo").textContent = LINHAS[linhaAtual].sentido;
+  if(!mapaOSM || !camadaMarcadores) return;
+  camadaMarcadores.clearLayers();
+  const pos = POSICOES[linhaAtual];
+  pos.onibus.forEach((coord, i) => {
+    const cod = linhaAtual + (i === 0 ? "04" : "11");
+    L.marker(coord, { icon: L.divIcon({
+      className:"", iconSize:[34,34], iconAnchor:[17,17],
+      html:`<div class="onibus-mapa" data-cod="${cod}">🚌</div>`
+    })}).addTo(camadaMarcadores);
+  });
   const favNum = FAVS[linhaAtual];
   if(favNum){
-    const fp = [[48,44],[76,70]][0];
-    html += `<div class="fav-bola" data-fav="${favNum}" style="left:${fp[0]}%;top:${fp[1]}%">${favNum}</div>`;
+    const favMarker = L.marker(pos.fav, { icon: L.divIcon({
+      className:"", iconSize:[28,28], iconAnchor:[14,14],
+      html:`<div class="fav-bola">${favNum}</div>`
+    })}).addTo(camadaMarcadores);
+    favMarker.on("click", () => abrirParada(favNum));
   }
-  $("#camada-mapa").innerHTML = html;
-  $("#mapa-titulo").textContent = LINHAS[linhaAtual].sentido;
-  const fb = document.querySelector(".fav-bola");
-  if(fb) fb.addEventListener("click", () => abrirParada(favNum));
 }
 
 function renderTrajeto(){
@@ -421,6 +438,7 @@ $("#btn-expandir").addEventListener("click", () => {
   const w = $("#mapa-wrap");
   w.classList.toggle("expandido");
   $("#btn-expandir").textContent = w.classList.contains("expandido") ? "✕" : "⛶";
+  setTimeout(() => { if(mapaOSM) mapaOSM.invalidateSize(); }, 60);
 });
 $("#btn-tema").addEventListener("click", () => {
   const html = document.documentElement;
@@ -429,7 +447,7 @@ $("#btn-tema").addEventListener("click", () => {
   $("#btn-tema").textContent = escuro ? "☀️" : "🌙";
 });
 
-aplicarCor(); renderLinhas(); renderMapa(); renderTrajeto(); renderFavCard();
+aplicarCor(); renderLinhas(); iniciarMapa(); renderMapa(); renderTrajeto(); renderFavCard();
 </script>
 </body>
 </html>
