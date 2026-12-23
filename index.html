@@ -214,18 +214,19 @@
   }
   .popup button .ph-fill{font-size:17px}
   .itin-lista{display:flex; flex-direction:column; gap:.45rem; margin:.4rem 0 .9rem}
-  .itin-item{
-    display:flex; align-items:center; gap:.65rem; width:100%; text-align:left;
+  .popup .itin-item{
+    display:flex; align-items:center; justify-content:flex-start; gap:.65rem;
+    width:100%; flex:none; text-align:left;
     border:1px solid var(--border); background:var(--surface2); color:var(--text);
     border-radius:11px; padding:.55rem .7rem; cursor:pointer; font:inherit;
   }
-  .itin-item.ativa{border-color:var(--lc); box-shadow:0 0 0 1.5px var(--lc)}
-  .itin-item .num{
+  .popup .itin-item.ativa{border-color:var(--lc); box-shadow:0 0 0 1.5px var(--lc)}
+  .popup .itin-item .num{
     min-width:44px; text-align:center; border-radius:8px; padding:.28rem .3rem;
     background:var(--lc); color:#fff; font-weight:800; font-size:.92rem; flex:0 0 auto;
   }
-  .itin-item .nm{font-weight:700; font-size:.93rem; line-height:1.25}
-  .itin-item .st{font-size:.76rem; color:var(--muted); font-weight:600}
+  .popup .itin-item .nm{font-weight:700; font-size:.93rem; line-height:1.25}
+  .popup .itin-item .st{font-size:.76rem; color:var(--muted); font-weight:600}
   .popup button.primario{background:var(--accent); border-color:var(--accent); color:#fff}
   .popup .fechar{flex:0 0 auto; width:42px}
 
