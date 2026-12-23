@@ -13,6 +13,9 @@ da reconstrução definitiva na tecnologia do BR05 v2
   `tile.openstreetmap.org`), centrado em Juiz de Fora (Santa Cecília),
   com marcadores dos ônibus e da parada favorita; tema claro/escuro
   alternável, painel Trajeto sobre o mapa, popups de parada e de conta.
+- Ícones: **Phosphor Icons** (MIT) no peso **fill**, via CDN unpkg
+  (`@phosphor-icons/web@2.1.1`) — pictogramas sólidos, geométricos e
+  monocromáticos, no estilo visual do Uber. Nada de emoji na interface.
 - As posições dos marcadores e todos os dados exibidos (linhas, paradas,
   horários, tempos, códigos de veículo) continuam sendo **dados de
   exemplo**, apenas para validação visual — o mapa em si é real.

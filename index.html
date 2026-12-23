@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Linha JF</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
 <style>
   :root{
     --bg:#f4f6f8; --surface:#ffffff; --surface2:#eef1f4; --text:#17202a; --muted:#5d6d7e;
@@ -38,7 +39,9 @@
   .conta-btn{
     border:1px solid var(--border); background:var(--surface2); color:var(--text);
     height:38px; padding:0 .8rem; border-radius:10px; font-size:.9rem; font-weight:600; cursor:pointer;
+    display:inline-flex; align-items:center; gap:.45rem;
   }
+  .conta-btn .ph-fill{font-size:19px}
 
   /* ---------- Seletor de linhas ---------- */
   .linhas{
@@ -90,7 +93,7 @@
   }
   .onibus-mapa{
     position:relative; width:34px; height:34px; border-radius:10px;
-    background:var(--surface); border:2px solid var(--lc-ativa,#888); display:grid; place-items:center; font-size:17px;
+    background:var(--surface); border:2px solid var(--lc-ativa,#888); display:grid; place-items:center; font-size:19px; color:var(--text);
     box-shadow:var(--shadow);
   }
   .onibus-mapa::after{
@@ -135,7 +138,9 @@
   .parada .info span{font-size:.78rem; color:var(--muted)}
   .parada .quando{text-align:right; flex:0 0 auto}
   .parada .quando .t{font-weight:800; font-size:.95rem}
-  .parada .quando .prog{font-size:.72rem; color:var(--muted); border:1px dashed var(--muted); border-radius:6px; padding:.05rem .3rem; display:inline-block}
+  .parada .quando .prog{font-size:.72rem; color:var(--muted); border:1px dashed var(--muted); border-radius:6px; padding:.05rem .3rem; display:inline-flex; align-items:center; gap:.25rem}
+  .parada .quando .prog .ph-fill{font-size:.8rem}
+  .popup .tempos .tp small .ph-fill{font-size:.72rem; vertical-align:-1px}
   .estrela{
     flex:0 0 auto; border:none; background:none; font-size:20px; cursor:pointer; color:#c9ced2; padding:.2rem; line-height:1;
   }
@@ -170,7 +175,9 @@
   .popup button{
     flex:1; border-radius:10px; padding:.6rem .5rem; font-size:.92rem; font-weight:700; cursor:pointer;
     border:1px solid var(--border); background:var(--surface2); color:var(--text);
+    display:flex; align-items:center; justify-content:center; gap:.4rem;
   }
+  .popup button .ph-fill{font-size:17px}
   .popup button.primario{background:var(--accent); border-color:var(--accent); color:#fff}
   .popup .fechar{flex:0 0 auto; width:42px}
 
@@ -190,10 +197,10 @@
 <body>
 
 <header class="topo">
-  <div class="logo"><span class="bus">🚌</span><span class="seta">▸</span><span>Linha JF</span></div>
+  <div class="logo"><span class="bus"><i class="ph-fill ph-bus"></i></span><span class="seta"><i class="ph-fill ph-caret-right"></i></span><span>Linha JF</span></div>
   <div class="spacer"></div>
-  <button class="icon-btn" id="btn-tema" title="Alternar tema">🌙</button>
-  <button class="conta-btn" id="btn-conta">Minha conta</button>
+  <button class="icon-btn" id="btn-tema" title="Alternar tema"><i class="ph-fill ph-moon"></i></button>
+  <button class="conta-btn" id="btn-conta"><i class="ph-fill ph-user-circle"></i>Minha conta</button>
 </header>
 
 <nav class="linhas" id="linhas"></nav>
@@ -214,7 +221,7 @@
       <div class="mapa-cab">
         <span class="titulo-mapa" id="mapa-titulo">Santa Cecília → Centro</span>
         <div class="spacer"></div>
-        <button class="quad-btn" id="btn-expandir" title="Expandir / encolher o mapa">⛶</button>
+        <button class="quad-btn" id="btn-expandir" title="Expandir / encolher o mapa"><i class="ph-fill ph-corners-out"></i></button>
       </div>
       <button class="trajeto-btn" id="btn-trajeto">Trajeto</button>
     </div>
@@ -224,7 +231,7 @@
         <span class="pill" id="traj-pill">527</span>
         <span class="sentido" id="traj-sentido">Santa Cecília → Centro</span>
         <div class="spacer"></div>
-        <button class="icon-btn" id="btn-fechar-trajeto" title="Fechar">✕</button>
+        <button class="icon-btn" id="btn-fechar-trajeto" title="Fechar"><i class="ph-fill ph-x"></i></button>
       </div>
       <div class="lista" id="traj-lista"></div>
     </aside>
@@ -232,9 +239,9 @@
 </main>
 
 <footer>
-  <button class="ativo"><span class="ic">🗺️</span>Mapa</button>
-  <button id="pe-trajeto"><span class="ic">🧭</span>Trajeto</button>
-  <button id="pe-conta"><span class="ic">👤</span>Conta</button>
+  <button class="ativo"><span class="ic"><i class="ph-fill ph-map-trifold"></i></span>Mapa</button>
+  <button id="pe-trajeto"><span class="ic"><i class="ph-fill ph-path"></i></span>Trajeto</button>
+  <button id="pe-conta"><span class="ic"><i class="ph-fill ph-user-circle"></i></span>Conta</button>
 </footer>
 
 <div class="fundo" id="fundo">
@@ -334,7 +341,7 @@ function renderMapa(){
     const cod = linhaAtual + (i === 0 ? "04" : "11");
     L.marker(coord, { icon: L.divIcon({
       className:"", iconSize:[34,34], iconAnchor:[17,17],
-      html:`<div class="onibus-mapa" data-cod="${cod}">🚌</div>`
+      html:`<div class="onibus-mapa" data-cod="${cod}"><i class="ph-fill ph-bus"></i></div>`
     })}).addTo(camadaMarcadores);
   });
   const favNum = FAVS[linhaAtual];
@@ -356,12 +363,12 @@ function renderTrajeto(){
     const fav = favoritos.has(linhaAtual+"-"+num);
     const quando = p[2] === "real"
       ? `<div class="t">${p[1]}</div>`
-      : `<span class="prog">🕐 ${p[1]} · programado</span>`;
+      : `<span class="prog"><i class="ph-fill ph-clock"></i>${p[1]} · programado</span>`;
     return `<button class="parada" data-num="${num}">
       <span class="num">${num}</span>
       <span class="info"><b>${p[0]}</b><span>Linha ${linhaAtual} · ${dados.sentido}</span></span>
       <span class="quando">${quando}</span>
-      <span class="estrela ${fav?'on':''}" data-estrela="${num}">${fav?'★':'☆'}</span>
+      <span class="estrela ${fav?'on':''}" data-estrela="${num}"><i class="ph-fill ph-star"></i></span>
     </button>`;
   }).join("");
   document.querySelectorAll(".parada").forEach(el => {
@@ -395,20 +402,20 @@ function abrirParada(num){
   const p = dados.paradas[num-1];
   const fav = favoritos.has(linhaAtual+"-"+num);
   const tempos = dados.paradas.slice(num-1, num+2).map((q,j) =>
-    `<span class="tp">${q[1]}<small>${q[2]==="real" ? "tempo real" : "programado 🕐"}</small></span>`).join("");
+    `<span class="tp">${q[1]}<small>${q[2]==="real" ? "tempo real" : 'programado <i class="ph-fill ph-clock"></i>'}</small></span>`).join("");
   abrirPopup(`
     <h3>${p[0]}</h3>
     <div class="linha-info">Parada ${num} · Linha ${linhaAtual} · ${dados.sentido}</div>
     <div class="tempos">${tempos}</div>
     <div class="acoes">
-      <button class="fechar" data-acao="fechar">✕</button>
-      <button data-acao="ajuste">Pedir ajuste</button>
-      <button class="primario" data-acao="fav">${fav ? "★ Favoritada" : "☆ Favoritar"}</button>
+      <button class="fechar" data-acao="fechar"><i class="ph-fill ph-x"></i></button>
+      <button data-acao="ajuste"><i class="ph-fill ph-flag"></i>Pedir ajuste</button>
+      <button class="primario" data-acao="fav"><i class="ph-fill ph-star"></i>${fav ? "Favoritada" : "Favoritar"}</button>
     </div>`);
   $("#popup").querySelector('[data-acao="fechar"]').addEventListener("click", fecharPopup);
   $("#popup").querySelector('[data-acao="fav"]').addEventListener("click", () => { toggleFav(num); fecharPopup(); renderTrajeto(); });
   $("#popup").querySelector('[data-acao="ajuste"]').addEventListener("click", () => {
-    $("#popup").querySelector('[data-acao="ajuste"]').textContent = "Pedido registrado ✓";
+    $("#popup").querySelector('[data-acao="ajuste"]').innerHTML = '<i class="ph-fill ph-check"></i>Pedido registrado';
   });
 }
 
@@ -421,7 +428,7 @@ function abrirConta(){
       <span class="tp">2<small>favoritos</small></span>
     </div>
     <div class="acoes">
-      <button class="fechar" data-acao="fechar">✕</button>
+      <button class="fechar" data-acao="fechar"><i class="ph-fill ph-x"></i></button>
       <button data-acao="fechar">Itinerários</button>
       <button class="primario" data-acao="fechar">Sair</button>
     </div>`);
@@ -437,14 +444,14 @@ $("#fundo").addEventListener("click", e => { if(e.target.id === "fundo") fecharP
 $("#btn-expandir").addEventListener("click", () => {
   const w = $("#mapa-wrap");
   w.classList.toggle("expandido");
-  $("#btn-expandir").textContent = w.classList.contains("expandido") ? "✕" : "⛶";
+  $("#btn-expandir").innerHTML = w.classList.contains("expandido") ? '<i class="ph-fill ph-corners-in"></i>' : '<i class="ph-fill ph-corners-out"></i>';
   setTimeout(() => { if(mapaOSM) mapaOSM.invalidateSize(); }, 60);
 });
 $("#btn-tema").addEventListener("click", () => {
   const html = document.documentElement;
   const escuro = html.dataset.theme !== "dark";
   html.dataset.theme = escuro ? "dark" : "light";
-  $("#btn-tema").textContent = escuro ? "☀️" : "🌙";
+  $("#btn-tema").innerHTML = escuro ? '<i class="ph-fill ph-sun"></i>' : '<i class="ph-fill ph-moon"></i>';
 });
 
 aplicarCor(); renderLinhas(); iniciarMapa(); renderMapa(); renderTrajeto(); renderFavCard();
