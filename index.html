@@ -98,6 +98,12 @@
     cursor:pointer; display:inline-flex; align-items:center; gap:.4rem;
   }
   .mapa-cab .titulo-mapa .ph-fill{font-size:.95rem; color:var(--muted)}
+  .mapa-cab .variante-btn{
+    background:var(--lc-ativa,#888); border:none; border-radius:9px; padding:.32rem .6rem;
+    font-family:inherit; font-size:.82rem; font-weight:700; color:#fff; box-shadow:var(--shadow);
+    cursor:pointer; display:none; align-items:center; gap:.4rem; max-width:52vw;
+  }
+  .mapa-cab .variante-btn span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .mapa-cab .spacer{flex:1}
   .quad-btn{
     width:38px; height:38px; border-radius:9px; border:1px solid var(--border); background:var(--surface);
@@ -318,6 +324,7 @@
       <div class="tarja-status" id="tarja-status">Ônibus rastreado · atualizado agora</div>
       <div class="mapa-cab">
         <button class="titulo-mapa" id="mapa-titulo" type="button" title="Alternar sentido (ida e volta)"><span id="mapa-titulo-txt">Santa Cecília → Centro</span><i class="ph-fill ph-arrows-left-right"></i></button>
+        <button class="variante-btn" id="btn-variante" type="button" title="Trocar a variante desta linha"><span id="variante-txt"></span><i class="ph-fill ph-caret-down"></i></button>
         <div class="spacer"></div>
         <button class="quad-btn" id="btn-expandir" title="Expandir / encolher o mapa"><i class="ph-fill ph-corners-out"></i></button>
       </div>
@@ -359,7 +366,13 @@ const LINHAS = {
   "115": { cor:"#0284c7", nome:"Mundo Novo / Quintas da Avenida", sentido:"Mundo Novo → Quintas da Avenida", paradas:[
     ["Rua Santa Terezinha, 1020","8 min","real"],["Av. Rui Barbosa, 730","11 min","real"],
     ["Rua Halfeld, 520 — Centro","14 min","prog"],["Praça da Estação — Centro","17 min","prog"]]},
-  "524": { cor:"#b3261e", nome:"São Mateus", sentido:"São Mateus → Centro", paradas:[
+  "524": { cor:"#b3261e", nome:"São Mateus", sentido:"São Mateus → Centro",
+    variantes:[
+      { id:"extensao", rotulo:"Com extensão · Santa Cecília", sem:[] },
+      { id:"normal", rotulo:"São Mateus (sem extensão)", sem:[1,2] }
+    ],
+    paradas:[
+    ["Rua Dr. Adair Calaes Lessa, 119 — Santa Cecília","3 min","real"],["Rua Santa Cecília, 240 — Santa Cecília","5 min","real"],
     ["Av. Presidente Itamar Franco, 2110 — São Mateus","6 min","real"],["Rua São Mateus, 480","9 min","real"],
     ["Av. Barão do Rio Branco, 2260","13 min","prog"],["Parque Halfeld — Centro","16 min","prog"]]},
   "527": { cor:"#15803d", nome:"Santa Cecília", sentido:"Santa Cecília → Centro", paradas:[
@@ -374,10 +387,10 @@ const LINHAS = {
     ["Av. Francisco Bernardino, 280","09:52","prog"],
     ["Terminal Centro","09:55","prog"]]},
 };
-const FAVS = { "527": 4, "524": 3 }; // nº da parada favoritada por linha (exemplo)
+const FAVS = { "527": 4, "524": 1 }; // nº da parada favoritada por linha (exemplo)
 let linhaAtual = "527";
 let sentidoVolta = false; // false = ida, true = volta (alterna no botão do título do mapa)
-let favoritos = new Set(["527-4","524-3"]);
+let favoritos = new Set(["527-4","524-1"]);
 let popupAberto = null;
 
 const $ = s => document.querySelector(s);
@@ -389,17 +402,31 @@ function sentidoTexto(){
   const partes = s.split(" → ");
   return partes.length === 2 ? partes[1] + " → " + partes[0] : s;
 }
-function paradasNaOrdem(){ // [{p, ida}] na ordem do sentido atual; "ida" é o nº físico da parada
-  const ps = LINHAS[linhaAtual].paradas.map((p,i) => ({ p, ida:i+1 }));
+let varianteSel = {}; // linha -> id da variante escolhida na mão (sem escolha, vale a da favorita)
+function varianteAtual(n){
+  const vs = (LINHAS[n] || {}).variantes;
+  if(!vs || !vs.length) return null;
+  if(varianteSel[n]){
+    const escolhida = vs.find(v => v.id === varianteSel[n]);
+    if(escolhida) return escolhida;
+  }
+  const fav = FAVS[n];
+  return vs.find(v => !v.sem || !v.sem.includes(fav)) || vs[0];
+}
+function paradasNaOrdem(){ // [{p, ida}] na ordem do sentido atual, já filtrada pela variante
+  let ps = LINHAS[linhaAtual].paradas.map((p,i) => ({ p, ida:i+1 }));
+  const v = varianteAtual(linhaAtual);
+  if(v && v.sem && v.sem.length) ps = ps.filter(x => !v.sem.includes(x.ida));
   return sentidoVolta ? ps.reverse() : ps;
 }
 function numExibidoDeIda(ida){
-  const total = LINHAS[linhaAtual].paradas.length;
-  return sentidoVolta ? total - ida + 1 : ida;
+  const lista = paradasNaOrdem();
+  const i = lista.findIndex(x => x.ida === ida);
+  return i >= 0 ? i + 1 : ida;
 }
 function numIdaDeExibido(num){
-  const total = LINHAS[linhaAtual].paradas.length;
-  return sentidoVolta ? total - num + 1 : num;
+  const lista = paradasNaOrdem();
+  return lista[num-1] ? lista[num-1].ida : num;
 }
 
 function corAtual(){ return LINHAS[linhaAtual].cor; }
@@ -426,10 +453,11 @@ function renderFavCard(){
   if(!favNum){ $("#fav-card").style.display = "none"; return; }
   $("#fav-card").style.display = "flex";
   const p = dados.paradas[favNum-1];
-  $("#fav-bola").textContent = numExibidoDeIda(favNum);
+  const naVariante = paradasNaOrdem().some(x => x.ida === favNum);
+  $("#fav-bola").textContent = naVariante ? numExibidoDeIda(favNum) : favNum;
   $("#fav-nome").textContent = p[0];
   $("#fav-linha").textContent = linhaAtual;
-  $("#fav-tempo").textContent = p[1];
+  $("#fav-tempo").textContent = naVariante ? p[1] : "—";
 }
 
 /* ---------- Mapa OpenStreetMap (Leaflet) ---------- */
@@ -439,8 +467,8 @@ const POSICOES = { // coordenadas de exemplo, próximas ao centro do mapa
     paradas:[[-21.7595,-43.3540],[-21.7610,-43.3518],[-21.7628,-43.3498],[-21.7648,-43.3472]] },
   "115": { onibus:[], fav:[-21.7644,-43.3491],
     paradas:[[-21.7600,-43.3538],[-21.7618,-43.3515],[-21.7635,-43.3495],[-21.7655,-43.3470]] },
-  "524": { onibus:[], fav:[-21.7640,-43.3476],
-    paradas:[[-21.7608,-43.3535],[-21.7625,-43.3505],[-21.7640,-43.3476],[-21.7658,-43.3450]] },
+  "524": { onibus:[], fav:[-21.7662,-43.3462],
+    paradas:[[-21.7662,-43.3462],[-21.7655,-43.3470],[-21.7608,-43.3535],[-21.7625,-43.3505],[-21.7640,-43.3476],[-21.7658,-43.3450]] },
   "527": { onibus:[[-21.7625,-43.3515],[-21.7660,-43.3465]], fav:[-21.7648,-43.3480],
     paradas:[[-21.7590,-43.3548],[-21.7605,-43.3530],[-21.7623,-43.3505],[-21.7648,-43.3480],
              [-21.7665,-43.3468],[-21.7680,-43.3458],[-21.7692,-43.3450],[-21.7705,-43.3442],
@@ -468,6 +496,9 @@ function iniciarMapa(){
 function renderMapa(){
   if(!LINHAS[linhaAtual] || !POSICOES[linhaAtual]) return;
   $("#mapa-titulo-txt").textContent = sentidoTexto();
+  const vAtual = varianteAtual(linhaAtual);
+  $("#btn-variante").style.display = vAtual ? "inline-flex" : "none";
+  if(vAtual) $("#variante-txt").textContent = vAtual.rotulo;
   const pos = POSICOES[linhaAtual];
   const rastreando = RASTREAR[linhaAtual] !== false;
   $("#tarja-status").textContent = !rastreando
@@ -499,7 +530,7 @@ function renderMapa(){
     })}).addTo(camadaMarcadores);
     m.on("click", () => abrirParada(num));
   });
-  if(favNum){
+  if(favNum && paradasNaOrdem().some(x => x.ida === favNum)){
     const favExib = numExibidoDeIda(favNum);
     const favSelo = seloTempoMapa(LINHAS[linhaAtual].paradas[favNum-1]);
     const favMarker = L.marker(pos.fav, { icon: L.divIcon({
@@ -639,6 +670,32 @@ function abrirItinerarios(){
     b.addEventListener("click", () => excluirLinha(b.dataset.excluir, b)));
   pop.querySelector('[data-acao="fechar"]').addEventListener("click", fecharPopup);
   pop.querySelector('[data-acao="cadastrar"]').addEventListener("click", abrirCadastro);
+}
+
+function abrirVariantes(){
+  const n = linhaAtual;
+  const vs = (LINHAS[n] || {}).variantes || [];
+  const atual = varianteAtual(n);
+  const itens = vs.map(v => `
+    <button class="itin-item ${atual && v.id===atual.id?'ativa':''}" style="--lc:${LINHAS[n].cor}" data-variante="${v.id}">
+      <span class="num">${n}</span>
+      <span><span class="nm">${v.rotulo}</span><br><span class="st">${v.sem && v.sem.length ? "Não passa em " + v.sem.length + " parada(s) da outra variante" : "Trajeto completo desta linha"}</span></span>
+    </button>`).join("");
+  abrirPopup(`
+    <h3>Variante da linha ${n}</h3>
+    <div class="linha-info">A padrão é a que passa na sua parada favorita — trocar muda a lista, os pinos e os tempos</div>
+    <div class="itin-lista">${itens}</div>
+    <div class="acoes">
+      <button class="fechar" data-acao="fechar"><i class="ph-fill ph-x"></i></button>
+    </div>`);
+  const pop = $("#popup");
+  pop.querySelectorAll("[data-variante]").forEach(b =>
+    b.addEventListener("click", () => {
+      varianteSel[n] = b.dataset.variante;
+      renderMapa(); renderTrajeto(); renderFavCard();
+      fecharPopup();
+    }));
+  pop.querySelector('[data-acao="fechar"]').addEventListener("click", fecharPopup);
 }
 
 function abrirHorarios(n, diaTipo){
@@ -796,6 +853,7 @@ function abrirConta(){
   $("#popup").querySelector('[data-acao="itin"]').addEventListener("click", abrirItinerarios);
 }
 
+$("#btn-variante").addEventListener("click", abrirVariantes);
 $("#mapa-titulo").addEventListener("click", () => {
   sentidoVolta = !sentidoVolta;
   renderMapa(); renderTrajeto(); renderFavCard();
