@@ -158,9 +158,8 @@
   .parada .info b{display:block; font-size:.92rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .parada .info span{font-size:.78rem; color:var(--muted)}
   .parada .quando{text-align:right; flex:0 0 auto}
-  .parada .quando .t{font-weight:800; font-size:.95rem}
-  .parada .quando .prog{font-size:.72rem; color:var(--muted); border:1px dashed var(--muted); border-radius:6px; padding:.05rem .3rem; display:inline-flex; align-items:center; gap:.25rem}
-  .parada .quando .prog .ph-fill{font-size:.8rem}
+  .parada .quando .t{display:inline-block; background:var(--lc-ativa,#888); color:#fff; font-weight:800; font-size:.75rem; border-radius:999px; padding:.18rem .55rem}
+  .parada .quando .prog{display:inline-block; background:transparent; font-size:.75rem; font-weight:800; color:var(--lc-ativa,#888); border:1.5px dashed var(--lc-ativa,#888); border-radius:999px; padding:.18rem .55rem}
   .popup .tempos .tp small .ph-fill{font-size:.72rem; vertical-align:-1px}
   .estrela{
     flex:0 0 auto; border:none; background:none; font-size:20px; cursor:pointer; color:#c9ced2; padding:.2rem; line-height:1;
@@ -423,6 +422,14 @@ function renderMapa(){
   }
 }
 
+function horaProgramada(txt){ // programado mostra a hora do relógio (agora + minutos que faltam), igual à v1
+  if(/^\d{1,2}:\d{2}$/.test(txt)) return txt;
+  const m = txt.match(/^(\d+)\s*min$/);
+  if(!m) return txt;
+  const d = new Date(Date.now() + (+m[1])*60000);
+  return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+}
+
 function renderTrajeto(){
   const dados = LINHAS[linhaAtual];
   $("#traj-pill").textContent = linhaAtual;
@@ -431,9 +438,11 @@ function renderTrajeto(){
     const num = i+1; // nº exibido no sentido atual
     const p = item.p;
     const fav = favoritos.has(linhaAtual+"-"+item.ida);
-    const quando = p[2] === "real"
-      ? `<div class="t">${p[1]}</div>`
-      : `<span class="prog"><i class="ph-fill ph-clock"></i>${p[1]} · programado</span>`;
+    const quando = p[1] === "—"
+      ? ""
+      : p[2] === "real"
+        ? `<span class="t">${p[1]}</span>`
+        : `<span class="prog">${horaProgramada(p[1])}</span>`;
     return `<button class="parada" data-num="${num}" data-ida="${item.ida}">
       <span class="num">${num}</span>
       <span class="info"><b>${p[0]}</b><span>Linha ${linhaAtual} · ${sentidoTexto()}</span></span>
