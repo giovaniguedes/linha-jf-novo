@@ -32,6 +32,7 @@
   .logo .bus{width:34px; height:34px; border-radius:9px; background:var(--accent); color:#fff; display:grid; place-items:center; font-size:19px}
   .logo .seta{color:var(--muted); font-size:.95rem; margin-left:-.15rem}
   .topo .spacer{flex:1}
+  .relogio{font-size:.78rem; color:var(--muted); font-weight:600; white-space:nowrap}
   .icon-btn{
     border:1px solid var(--border); background:var(--surface2); color:var(--text);
     width:38px; height:38px; border-radius:10px; font-size:17px; cursor:pointer; display:grid; place-items:center;
@@ -238,6 +239,7 @@
 <header class="topo">
   <div class="logo"><span class="bus"><i class="ph-fill ph-bus"></i></span><span class="seta"><i class="ph-fill ph-caret-right"></i></span><span>Linha JF</span></div>
   <div class="spacer"></div>
+  <div class="relogio" id="relogio"></div>
   <button class="icon-btn" id="btn-tema" title="Alternar tema"><i class="ph-fill ph-moon"></i></button>
   <button class="conta-btn" id="btn-conta"><i class="ph-fill ph-user-circle"></i>Minha conta</button>
 </header>
@@ -556,6 +558,16 @@ $("#btn-expandir").addEventListener("click", () => {
   $("#btn-expandir").innerHTML = w.classList.contains("expandido") ? '<i class="ph-fill ph-corners-in"></i>' : '<i class="ph-fill ph-corners-out"></i>';
   setTimeout(() => { if(mapaOSM) mapaOSM.invalidateSize(); }, 60);
 });
+function atualizaRelogio(){
+  const agora = new Date();
+  const hh = String(agora.getHours()).padStart(2, "0");
+  const mm = String(agora.getMinutes()).padStart(2, "0");
+  const dia = agora.getDay();
+  const tipo = dia === 0 ? "domingo" : dia === 6 ? "sábado" : "dia útil";
+  $("#relogio").textContent = hh + ":" + mm + " · " + tipo;
+}
+atualizaRelogio();
+setInterval(atualizaRelogio, 30000);
 $("#btn-tema").addEventListener("click", () => {
   const html = document.documentElement;
   const escuro = html.dataset.theme !== "dark";
