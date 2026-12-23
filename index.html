@@ -105,9 +105,10 @@
     position:relative; z-index:1;
   }
   .parada-ponto{
-    width:12px; height:12px; border-radius:50%;
-    background:var(--lc-ativa,#888); border:2px solid #fff;
+    width:22px; height:22px; border-radius:50%;
+    background:var(--lc-ativa,#888); color:#fff; border:2px solid #fff;
     box-shadow:0 1px 4px rgba(0,0,0,.35); cursor:pointer;
+    display:grid; place-items:center; font-size:.66rem; font-weight:800; line-height:1;
   }
   .fav-wrap{position:relative; width:28px; height:28px}
   .fav-pulso{
@@ -366,8 +367,8 @@ function renderMapa(){
     const num = i + 1;
     if(num === favNum) return; // a favorita é a bolinha piscante, não o ponto fixo
     const m = L.marker(coord, { icon: L.divIcon({
-      className:"", iconSize:[12,12], iconAnchor:[6,6],
-      html:`<div class="parada-ponto"></div>`
+      className:"", iconSize:[22,22], iconAnchor:[11,11],
+      html:`<div class="parada-ponto">${num}</div>`
     })}).addTo(camadaMarcadores);
     m.on("click", () => abrirParada(num));
   });
