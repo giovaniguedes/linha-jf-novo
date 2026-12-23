@@ -213,6 +213,19 @@
     display:flex; align-items:center; justify-content:center; gap:.4rem;
   }
   .popup button .ph-fill{font-size:17px}
+  .itin-lista{display:flex; flex-direction:column; gap:.45rem; margin:.4rem 0 .9rem}
+  .itin-item{
+    display:flex; align-items:center; gap:.65rem; width:100%; text-align:left;
+    border:1px solid var(--border); background:var(--surface2); color:var(--text);
+    border-radius:11px; padding:.55rem .7rem; cursor:pointer; font:inherit;
+  }
+  .itin-item.ativa{border-color:var(--lc); box-shadow:0 0 0 1.5px var(--lc)}
+  .itin-item .num{
+    min-width:44px; text-align:center; border-radius:8px; padding:.28rem .3rem;
+    background:var(--lc); color:#fff; font-weight:800; font-size:.92rem; flex:0 0 auto;
+  }
+  .itin-item .nm{font-weight:700; font-size:.93rem; line-height:1.25}
+  .itin-item .st{font-size:.76rem; color:var(--muted); font-weight:600}
   .popup button.primario{background:var(--accent); border-color:var(--accent); color:#fff}
   .popup .fechar{flex:0 0 auto; width:42px}
 
@@ -241,7 +254,7 @@
   <div class="spacer"></div>
   <div class="relogio" id="relogio"></div>
   <button class="icon-btn" id="btn-tema" title="Alternar tema"><i class="ph-fill ph-moon"></i></button>
-  <button class="conta-btn" id="btn-conta"><i class="ph-fill ph-user-circle"></i>Minha conta</button>
+  <button class="conta-btn" id="btn-itinerario"><i class="ph-fill ph-list"></i>Itinerário</button>
 </header>
 
 <nav class="linhas" id="linhas"></nav>
@@ -292,16 +305,16 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const LINHAS = {
-  "112": { cor:"#1e40af", sentido:"Mundo Novo → Centro", paradas:[
+  "112": { cor:"#1e40af", nome:"Mundo Novo / Santa Terezinha", sentido:"Mundo Novo → Centro", paradas:[
     ["Rua das Hortênsias, 210 — Mundo Novo","12 min","real"],["Av. dos Bandeirantes, 640","15 min","real"],
     ["Rua Santa Terezinha, 455","18 min","prog"],["Praça da Estação — Centro","21 min","prog"]]},
-  "115": { cor:"#0284c7", sentido:"Santa Terezinha → Centro", paradas:[
+  "115": { cor:"#0284c7", nome:"Mundo Novo / Quintas da Avenida", sentido:"Santa Terezinha → Centro", paradas:[
     ["Rua Santa Terezinha, 1020","8 min","real"],["Av. Rui Barbosa, 730","11 min","real"],
     ["Rua Halfeld, 520 — Centro","14 min","prog"],["Praça da Estação — Centro","17 min","prog"]]},
-  "524": { cor:"#b3261e", sentido:"São Mateus → Centro", paradas:[
+  "524": { cor:"#b3261e", nome:"São Mateus", sentido:"São Mateus → Centro", paradas:[
     ["Av. Presidente Itamar Franco, 2110 — São Mateus","6 min","real"],["Rua São Mateus, 480","9 min","real"],
     ["Av. Barão do Rio Branco, 2260","13 min","prog"],["Parque Halfeld — Centro","16 min","prog"]]},
-  "527": { cor:"#15803d", sentido:"Santa Cecília → Centro", paradas:[
+  "527": { cor:"#15803d", nome:"Santa Cecília", sentido:"Santa Cecília → Centro", paradas:[
     ["Rua Dr. Adair Calaes Lessa, 60 — Santa Cecília","—","prog"],
     ["Rua Santa Cecília, 315","2 min","real"],
     ["Rua Ewbank da Câmara, 128","4 min","real"],
@@ -312,7 +325,7 @@ const LINHAS = {
     ["Praça da Estação — Centro","09:48","prog"],
     ["Av. Francisco Bernardino, 280","09:52","prog"],
     ["Terminal Centro","09:55","prog"]]},
-  "404": { cor:"#0f766e", sentido:"Vila Ideal → Centro", paradas:[
+  "404": { cor:"#0f766e", nome:"Vila Ideal", sentido:"Vila Ideal → Centro", paradas:[
     ["Rua Vila Ideal, 150","10 min","real"],["Av. Brasil, 3120","14 min","prog"],
     ["Praça da Estação — Centro","18 min","prog"]]}
 };
@@ -527,6 +540,26 @@ function abrirParada(num){ // num = nº exibido no sentido atual
   });
 }
 
+function abrirItinerarios(){
+  const itens = Object.keys(LINHAS).map(n => {
+    const L = LINHAS[n];
+    return `<button class="itin-item ${n===linhaAtual?'ativa':''}" style="--lc:${L.cor}" data-linha="${n}">
+      <span class="num">${n}</span>
+      <span><span class="nm">${L.nome}</span><br><span class="st">${L.sentido} · e volta</span></span>
+    </button>`;
+  }).join("");
+  abrirPopup(`
+    <h3>Itinerários</h3>
+    <div class="linha-info">Linhas cadastradas na sua conta — toque pra abrir a linha</div>
+    <div class="itin-lista">${itens}</div>
+    <div class="acoes">
+      <button class="fechar" data-acao="fechar"><i class="ph-fill ph-x"></i></button>
+    </div>`);
+  $("#popup").querySelectorAll(".itin-item").forEach(b =>
+    b.addEventListener("click", () => { selecionarLinha(b.dataset.linha); fecharPopup(); }));
+  $("#popup").querySelector('[data-acao="fechar"]').addEventListener("click", fecharPopup);
+}
+
 function abrirConta(){
   abrirPopup(`
     <h3>Minha conta</h3>
@@ -537,10 +570,11 @@ function abrirConta(){
     </div>
     <div class="acoes">
       <button class="fechar" data-acao="fechar"><i class="ph-fill ph-x"></i></button>
-      <button data-acao="fechar">Itinerários</button>
+      <button data-acao="itin">Itinerários</button>
       <button class="primario" data-acao="fechar">Sair</button>
     </div>`);
   $("#popup").querySelectorAll('[data-acao="fechar"]').forEach(b => b.addEventListener("click", fecharPopup));
+  $("#popup").querySelector('[data-acao="itin"]').addEventListener("click", abrirItinerarios);
 }
 
 $("#mapa-titulo").addEventListener("click", () => {
@@ -549,7 +583,7 @@ $("#mapa-titulo").addEventListener("click", () => {
 });
 $("#pe-trajeto").addEventListener("click", abrirTrajeto);
 $("#btn-fechar-trajeto").addEventListener("click", fecharTrajeto);
-$("#btn-conta").addEventListener("click", abrirConta);
+$("#btn-itinerario").addEventListener("click", abrirItinerarios);
 $("#pe-conta").addEventListener("click", abrirConta);
 $("#fundo").addEventListener("click", e => { if(e.target.id === "fundo") fecharPopup(); });
 $("#btn-expandir").addEventListener("click", () => {
